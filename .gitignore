@@ -1,0 +1,15 @@
+# Data pribadi dan rahasia: memori, galeri, sesi, kode akses HP. Hanya templat setelan LoRA yang ikut.
+data/*
+!data/lora-zimage.json
+
+# Cadangan dan hasil uji
+cadangan/
+latihan/hasil/
+*.cadangan-*
+
+# Setelan khusus satu PC
+setelan-lokal.bat
+
+# Mesin dan model hasil Pasang-AI.bat (sekitar 34 GB)
+mesin/
+node_modules/

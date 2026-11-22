@@ -1,0 +1,20 @@
+{
+  "_petunjuk": [
+    "Pengaturan LoRA adegan untuk Z-Image Turbo (gambar eksplisit). Diubah di sini, tanpa menyentuh script; berlaku di gambar berikutnya.",
+    "1. Unduh LoRA khusus Z-Image Turbo (bukan SDXL / FLUX / Pony), file .safetensors, lalu taruh di folder loras ComfyUI (laptop asal: D:\\AI\\comfy-models\\loras; PC hasil Pasang-AI.bat: mesin\\ComfyUI\\ComfyUI\\models\\loras).",
+    "2. Tambahkan satu entri di daftar \"lora\" di bawah. Contoh ada di \"_contoh\".",
+    "   file     = nama file persis (huruf besar/kecil sama), mis. \"oral_zimage.safetensors\"",
+    "   kata     = kata yang Anda ketik yang menyalakan LoRA ini, mis. [\"kulum\", \"sepong\", \"blowjob\"]",
+    "   aksi     = (opsional) id gerakan yang sudah dikenali Voz.AI: sepong, ngewe, wot, misionaris, facial, coli, merangkak, titjob, handjob, jilat, anal, creampie, crotToket, lesbi, threesome, spooning, dildo, bukaMemek, pijat, mandi, ikat",
+    "   kekuatan = 0 sampai 1.5 (biasanya 0.6 - 1.0; terlalu tinggi bikin gambar rusak)",
+    "   pemicu   = trigger word dari halaman LoRA-nya (kalau ada), ditaruh di depan prompt",
+    "   selalu   = true kalau LoRA ini dipakai untuk SEMUA gambar eksplisit (mis. LoRA anatomi umum)",
+    "   aktif    = false untuk mematikan sementara",
+    "Maksimal 3 LoRA dipakai sekaligus. LoRA orang/selebriti jangan dipakai. LoRA yang nama atau pemicunya mengarah ke anak di bawah umur otomatis dilewati."
+  ],
+  "_contoh": [
+    { "file": "nama_lora_oral.safetensors", "kata": ["kulum", "sepong", "blowjob"], "aksi": ["sepong"], "kekuatan": 0.8, "pemicu": "", "aktif": true },
+    { "file": "nama_lora_anatomi.safetensors", "selalu": true, "kekuatan": 0.6, "pemicu": "", "aktif": true }
+  ],
+  "lora": []
+}

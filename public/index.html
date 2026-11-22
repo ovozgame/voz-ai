@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voz.AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236d5efc'/%3E%3Cstop offset='1' stop-color='%23b05cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M9 9.5L16 23l7-13.5' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f4f4f9; --panel: #ffffff; --panel2: #ececf4; --text: #17171f; --muted: #686878; --line: #e1e1eb;
+  --accent: #6d5efc; --accent2: #b05cff; --grad: linear-gradient(135deg, #6d5efc, #b05cff);
+  --soft: #efedff; --ok: #1f9d55; --warn: #c27c0e; --bad: #d64545; --code: #f0f0f6;
+  --shadow: 0 1px 2px rgba(20,20,45,.06), 0 10px 30px rgba(20,20,45,.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c0c11; --panel: #14141b; --panel2: #1d1d27; --text: #ececf3; --muted: #9393a5; --line: #262632;
+    --accent: #8b7dff; --accent2: #c58bff; --soft: #201d42; --code: #0f0f15;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg.ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.app { display: grid; grid-template-columns: 264px 1fr; height: 100%; }
+.side { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; padding: 14px 12px; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 6px; font-weight: 700; font-size: 18px; letter-spacing: -.2px; }
+.brand small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); letter-spacing: 0; }
+.logo { width: 34px; height: 34px; border-radius: 10px; background: var(--grad); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(109,94,252,.35); flex: none; }
+.logo svg { width: 20px; height: 20px; stroke: #fff; stroke-width: 3.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.newchat { border: 0; border-radius: 12px; padding: 10px 12px; background: var(--grad); color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.newchat:hover { filter: brightness(1.07); }
+.sidelabel { font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); padding: 4px 8px 0; }
+.convs { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; min-height: 0; }
+.convs li { display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 10px; font-size: 14px; cursor: pointer; }
+.convs li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.convs li:hover { background: var(--panel2); }
+.convs li.on { background: var(--soft); font-weight: 600; }
+.convs li button { border: 0; background: none; color: var(--muted); visibility: hidden; padding: 0 2px; display: grid; }
+.convs li:hover button { visibility: visible; }
+.sidefoot { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.navbtn { border: 1px solid var(--line); background: transparent; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; text-align: left; }
+.navbtn:hover, .navbtn.on { background: var(--panel2); }
+.status { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { font-size: 11.5px; padding: 2px 9px 2px 7px; border-radius: 99px; background: var(--panel2); color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.pill.ok::before { background: var(--ok); } .pill.warn::before { background: var(--warn); } .pill.bad::before { background: var(--bad); }
+
+main { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+.view { flex: 1; min-height: 0; display: none; flex-direction: column; }
+.view.on { display: flex; }
+.topbar { display: none; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.msgs { flex: 1; overflow: auto; padding: 26px 18px 10px; scroll-behavior: smooth; }
+.inner { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.msg { display: flex; gap: 12px; }
+.msg.user { justify-content: flex-end; }
+.bubble { max-width: 82%; padding: 10px 14px; border-radius: 18px 18px 4px 18px; background: var(--grad); color: #fff; overflow-wrap: anywhere; box-shadow: 0 4px 14px rgba(109,94,252,.22); }
+.bubble .utext { white-space: pre-wrap; }
+.bubble img.att { display: block; max-width: 240px; max-height: 240px; border-radius: 12px; margin-bottom: 6px; cursor: zoom-in; }
+.bubble img.att:only-child { margin-bottom: 0; }
+.fchip { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.16); border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; max-width: 260px; }
+.fchip:only-child { margin-bottom: 0; }
+.fchip svg.ic { width: 22px; height: 22px; flex: none; }
+.fchip b { display: block; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fchip small { display: block; font-size: 12px; opacity: .8; }
+.avatar { width: 28px; height: 28px; border-radius: 9px; background: var(--grad); display: grid; place-items: center; flex: none; margin-top: 2px; }
+.avatar svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 3.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.body { min-width: 0; flex: 1; overflow-wrap: anywhere; padding-top: 2px; line-height: 1.7; }
+.body > :first-child { margin-top: 0; }
+.body p { margin: 0 0 .85em; } .body p:last-child { margin-bottom: 0; }
+.body h2, .body h3, .body h4, .body h5 { margin: 1.25em 0 .45em; line-height: 1.35; font-weight: 650; letter-spacing: -.1px; }
+.body h2 { font-size: 1.3em; } .body h3 { font-size: 1.15em; } .body h4 { font-size: 1.03em; } .body h5 { font-size: .96em; }
+.body ul, .body ol { margin: .2em 0 .85em; padding-left: 1.5em; }
+.body li { margin: .3em 0; padding-left: .15em; }
+.body li::marker { color: var(--muted); }
+.body li > ul, .body li > ol { margin: .3em 0; }
+.body strong { font-weight: 650; }
+.body hr { border: 0; border-top: 1px solid var(--line); margin: 1.4em 0; }
+.body blockquote { margin: .3em 0 .9em; padding: 2px 0 2px 14px; border-left: 3px solid var(--line); color: var(--muted); }
+.body a { color: var(--accent); text-underline-offset: 2px; }
+.body pre { background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; overflow: auto; font-size: 13px; line-height: 1.55; }
+.body code { font-family: "Cascadia Mono", Consolas, monospace; font-size: .92em; }
+.body :not(pre) > code { background: var(--code); padding: 1px 5px; border-radius: 5px; }
+.tbl { overflow-x: auto; margin: .3em 0 1em; border: 1px solid var(--line); border-radius: 12px; }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.5; }
+.tbl th, .tbl td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.tbl th { background: var(--panel2); font-weight: 600; white-space: nowrap; }
+.tbl tr:last-child td { border-bottom: 0; }
+.codeblk { margin: .3em 0 1em; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--code); }
+.codeblk .codehead { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 4px 14px; font-size: 12px; color: var(--muted); background: var(--panel2); }
+.body .codeblk pre { margin: 0; border: 0; border-radius: 0; }
+.copy, .mini { border: 0; background: none; color: var(--muted); font-size: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 7px; }
+.copy:hover, .mini:hover { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); }
+.copy svg.ic, .mini svg.ic { width: 14px; height: 14px; }
+.msgbar { display: flex; gap: 4px; margin: 6px 0 0 -7px; opacity: 0; transition: opacity .15s; }
+.msg.assistant:hover .msgbar, .msg.assistant:last-child .msgbar { opacity: 1; }
+/* sitasi [1] di dalam kalimat dan baris sumber di bawah jawaban */
+a.cite { display: inline-block; font-size: 11px; line-height: 1; padding: 3px 7px; margin: 0 1px 0 3px; border-radius: 99px; background: var(--panel2); color: var(--muted); text-decoration: none; vertical-align: 1px; font-weight: 500; }
+a.cite:hover { background: var(--soft); color: var(--accent); }
+.srcrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; }
+.srcrow .lbl { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; margin-right: 2px; }
+.srcrow .lbl svg.ic { width: 14px; height: 14px; }
+.schip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 3px 10px 3px 4px; border: 1px solid var(--line); border-radius: 99px; color: var(--text); text-decoration: none; background: var(--panel); max-width: 220px; }
+.schip .n { width: 18px; height: 18px; border-radius: 50%; background: var(--panel2); display: grid; place-items: center; font-size: 11px; color: var(--muted); flex: none; }
+.schip b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.schip:hover { border-color: var(--accent); }
+.cursor::after { content: ""; display: inline-block; width: 8px; height: 16px; border-radius: 2px; background: var(--accent); vertical-align: -2px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.think { margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+.think summary { cursor: pointer; }
+.think div { white-space: pre-wrap; border-left: 2px solid var(--line); padding-left: 10px; margin-top: 4px; max-height: 240px; overflow: auto; }
+.errbox { border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent); background: color-mix(in srgb, var(--bad) 9%, transparent); border-radius: 12px; padding: 9px 12px; font-size: 14px; }
+
+/* web & memori di bawah jawaban */
+.wstat { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.body > .wstat:first-child { margin-top: 0; }
+.spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.src { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.src.mem { margin: 10px 0 0; }
+.src summary { cursor: pointer; width: fit-content; }
+.src summary svg.ic { width: 14px; height: 14px; vertical-align: -2px; margin-right: 5px; }
+.src ol, .src ul { margin: 6px 0 0; border-left: 2px solid var(--line); padding: 2px 0 2px 1.9em; }
+.src li { margin: 3px 0; }
+.src a { color: var(--accent); text-decoration: none; }
+.src a:hover { text-decoration: underline; }
+.src .host { font-size: 12px; margin-left: 6px; }
+.badge { font-size: 11px; padding: 0 7px; border-radius: 99px; background: var(--soft); color: var(--accent); margin-left: 6px; white-space: nowrap; }
+.wnote { font-size: 12.5px; color: var(--warn); margin: 0 0 8px; }
+.rline { display: flex; align-items: center; gap: 7px; width: fit-content; max-width: 100%; font-size: 12.5px; color: var(--muted); background: var(--panel2); border-radius: 10px; padding: 5px 11px; margin: 0 0 12px; }
+.rline svg.ic { width: 14px; height: 14px; color: var(--accent); }
+.rline span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wnote.after { margin: 8px 0 0; }
+.kodecek { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 12px; font-size: 13px; }
+.kodecek b { display: flex; align-items: center; gap: 6px; color: var(--warn); }
+.kodecek ul { margin: 6px 0 8px; padding-left: 20px; }
+/* kartu foto */
+.imgcard { max-width: 520px; }
+.imgcard .frame { border-radius: 16px; overflow: hidden; background: var(--panel2); box-shadow: var(--shadow); width: fit-content; max-width: 100%; }
+.imgcard img.gen { display: block; max-width: 100%; max-height: 560px; cursor: zoom-in; }
+.detcard { max-width: 560px; }
+.dframe { position: relative; border-radius: 16px; overflow: hidden; width: fit-content; max-width: 100%; box-shadow: var(--shadow); background: var(--panel2); }
+.dframe img { display: block; max-width: 100%; max-height: 560px; }
+.dbox { position: absolute; border: 2px solid var(--c); border-radius: 6px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); pointer-events: none; }
+.dbox span { position: absolute; left: -2px; top: -2px; transform: translateY(-100%); background: var(--c); color: #fff; font-size: 11.5px; font-weight: 600; padding: 1px 6px; border-radius: 6px 6px 6px 0; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 1px rgba(0,0,0,.4); }
+.dbox.top span { top: auto; bottom: -2px; transform: translateY(100%); border-radius: 0 6px 6px 6px; }
+.dlist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dlist span { font-size: 12.5px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+.dlist span i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+.uacts { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+.imgbar { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.tag { font-size: 12px; color: var(--muted); margin-right: 4px; }
+.grow { flex: 1; }
+.act { border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 4px 11px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: inherit; }
+.act:hover { border-color: var(--accent); color: var(--accent); }
+.act.on { background: var(--soft); border-color: var(--accent); color: var(--accent); }
+.pr { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.pr summary { cursor: pointer; width: fit-content; }
+.pr div { margin-top: 4px; border-left: 2px solid var(--line); padding-left: 10px; }
+.quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.chip { border: 1px dashed var(--line); background: transparent; border-radius: 99px; padding: 4px 11px; font-size: 13px; color: var(--muted); }
+.chip:hover { border-style: solid; border-color: var(--accent); color: var(--accent); }
+.pending .frame { width: 340px; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; position: relative; isolation: isolate; }
+.pending.persegi .frame { aspect-ratio: 1; } .pending.potret .frame { aspect-ratio: 832 / 1216; } .pending.lanskap .frame { aspect-ratio: 1216 / 832; width: 420px; }
+.pending .frame::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--accent) 16%, transparent) 50%, transparent 70%); background-size: 220% 100%; animation: sheen 1.8s linear infinite; }
+@keyframes sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+/* Tampilan proses yang polos (permintaan pengguna): hanya tulisan "Proses" dan bingkai berkilau, tanpa rincian langkah. */
+.proses { width: fit-content; font-size: 14px; font-weight: 500; color: transparent; background: linear-gradient(100deg, var(--muted) 35%, var(--text) 50%, var(--muted) 65%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; animation: sheen 1.8s linear infinite; }
+.imgcard.pending .proses { margin-bottom: 8px; }
+/* Bingkai kosong tidak punya isi yang memberi lebar, jadi lebarnya ditentukan di kartunya (aman juga di layar sempit). */
+.imgcard.pending { width: min(340px, 72vw); }
+.imgcard.pending.lanskap { width: min(420px, 72vw); }
+.msg .imgcard.pending .frame { width: 100%; padding: 0; }
+.pending .frame { background: color-mix(in srgb, var(--text) 6%, transparent); border-radius: 16px; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .proses, .pending .frame::before { animation: none; } .proses { color: var(--muted); background: none; } }
+.plabel { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; gap: 10px; }
+.plabel span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: color-mix(in srgb, var(--text) 10%, transparent); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--grad); transition: width .5s; border-radius: 99px; }
+
+/* layar awal */
+.hello { text-align: center; margin: 7vh auto 0; max-width: 680px; }
+.hello .logo { width: 62px; height: 62px; border-radius: 18px; margin: 0 auto 16px; }
+.hello .logo svg { width: 36px; height: 36px; }
+.hello h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.5px; }
+.hello h1 b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hello p { color: var(--muted); margin: 0; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; text-align: left; }
+.card { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; text-align: left; }
+.card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.card .cic { width: 32px; height: 32px; border-radius: 9px; background: var(--soft); color: var(--accent); display: grid; place-items: center; flex: none; }
+.card b { display: block; font-size: 14px; }
+.card span { font-size: 13px; color: var(--muted); }
+
+/* composer */
+.composer { padding: 6px 18px 16px; }
+.cbox { max-width: 820px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 10px 12px 8px; }
+.cbox:focus-within { border-color: var(--accent); }
+.ctx { display: flex; gap: 8px; flex-wrap: wrap; }
+.ctx:not(:empty) { margin-bottom: 8px; }
+.cchip { display: inline-flex; align-items: center; gap: 8px; background: var(--soft); border-radius: 12px; padding: 4px 8px 4px 4px; font-size: 13px; }
+.cchip img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; }
+.cchip button { border: 0; background: none; color: var(--muted); padding: 0 2px; display: grid; }
+.cchip.sug { background: transparent; border: 1px dashed var(--line); padding: 5px 11px; color: var(--muted); }
+.cchip.sug:hover { border-color: var(--accent); color: var(--accent); border-style: solid; }
+.cchip .cnama { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inputrow { display: flex; align-items: flex-end; gap: 8px; }
+.inputrow textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; padding: 7px 4px; max-height: 180px; min-height: 38px; }
+.round { width: 38px; height: 38px; border-radius: 12px; border: 0; display: grid; place-items: center; flex: none; background: var(--panel2); color: var(--text); }
+.round:hover { filter: brightness(.96); }
+.round.send { background: var(--grad); color: #fff; }
+.round.stop { background: var(--bad); color: #fff; }
+.round:disabled { opacity: .5; cursor: default; }
+.round svg.ic { width: 18px; height: 18px; }
+.opts { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.seg { display: inline-flex; background: var(--panel2); border-radius: 10px; padding: 2px; }
+.seg button { border: 0; background: transparent; border-radius: 8px; padding: 3px 9px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; }
+.seg button.on { background: var(--panel); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.seg.mode button { padding: 4px 12px; font-size: 13px; }
+.seg.mode button.on { background: var(--grad); color: #fff; }
+.optgroup { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.opts label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.hint { margin-left: auto; }
+
+/* galeri */
+#viewGallery { overflow: auto; padding: 24px 22px 30px; }
+.gh { display: flex; align-items: baseline; gap: 12px; max-width: 1200px; width: 100%; margin: 0 auto 14px; }
+.gh h2 { margin: 0; font-size: 20px; }
+.gh span { color: var(--muted); font-size: 13px; }
+.grid { max-width: 1200px; width: 100%; margin: 0 auto; columns: 4 220px; column-gap: 12px; }
+.grid figure { margin: 0 0 12px; break-inside: avoid; border-radius: 14px; overflow: hidden; background: var(--panel2); cursor: pointer; position: relative; }
+.grid img { width: 100%; display: block; }
+.grid figcaption { position: absolute; inset: auto 0 0 0; padding: 22px 10px 8px; font-size: 12px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.72)); opacity: 0; transition: opacity .15s; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid figure:hover figcaption { opacity: 1; }
+.none { color: var(--muted); text-align: center; margin-top: 12vh; }
+
+/* memori */
+#viewMemory { overflow: auto; padding: 24px 22px 30px; }
+#viewMemory .gh { max-width: 820px; }
+.mwrap { max-width: 820px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.mlead { margin: 0 0 4px; color: var(--muted); font-size: 13.5px; }
+.mrow { display: flex; gap: 8px; }
+.field { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 8px 12px; outline: 0; }
+.field:focus { border-color: var(--accent); }
+.act.primary { background: var(--grad); color: #fff; border-color: transparent; }
+.act.primary:hover { color: #fff; filter: brightness(1.07); }
+.act:disabled { opacity: .55; cursor: default; }
+.mstat { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.mtools { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.mtools .field { flex: 0 1 260px; padding: 5px 11px; font-size: 13px; }
+.mlist { display: flex; flex-direction: column; gap: 8px; }
+.mitem { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.mitem .mt { overflow-wrap: anywhere; }
+.mitem .mold, .mitem .mm { grid-column: 1; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.mitem .mm { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.mitem .mm a { color: var(--accent); text-decoration: none; }
+.mitem button { grid-column: 2; grid-row: 1; border: 0; background: none; color: var(--muted); padding: 2px; display: grid; align-self: start; }
+.mitem button:hover { color: var(--bad); }
+.kind { font-size: 11px; padding: 0 7px; border-radius: 99px; background: var(--panel2); }
+.kind.web, .kind.visual { background: var(--soft); color: var(--accent); }
+.cchip.sesi { background: transparent; border: 1px solid var(--line); padding: 3px 10px; color: var(--muted); font-size: 12.5px; max-width: 100%; }
+.cchip.sesi svg.ic { width: 14px; height: 14px; }
+.cchip.sesi b { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcount { font-size: 12px; color: var(--muted); }
+
+dialog { border: 0; border-radius: 16px; padding: 0; max-width: min(1100px, 94vw); background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(5,5,12,.72); }
+.hpbox { padding: 22px 24px; width: min(420px, 88vw); display: grid; gap: 12px; }
+.hpbox h3 { margin: 0; font-size: 18px; }
+.hpbox ol { margin: 0; padding-left: 20px; display: grid; gap: 10px; font-size: 14px; }
+.hpalamat { margin-top: 4px; font: 600 17px/1.4 ui-monospace, monospace; word-break: break-all; user-select: all; }
+.hpkode { margin-top: 4px; font: 700 28px/1.2 ui-monospace, monospace; letter-spacing: 6px; user-select: all; }
+.hpcatatan { margin: 0; font-size: 13px; color: var(--muted); }
+.hpsaklar { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.hpbox .actions { display: flex; align-items: center; gap: 8px; }
+.viewer img { max-width: 100%; max-height: 72vh; display: block; margin: 0 auto; }
+.viewer .info { padding: 12px 16px 4px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; max-width: 900px; }
+.viewer .info b { color: var(--text); }
+.viewer .actions { display: flex; gap: 8px; padding: 10px 16px 14px; flex-wrap: wrap; }
+.act.danger:hover { border-color: var(--bad); color: var(--bad); }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+.toast.show { opacity: 1; }
+.drop { position: fixed; inset: 0; background: color-mix(in srgb, var(--accent) 22%, transparent); border: 3px dashed var(--accent); display: none; place-items: center; font-size: 20px; font-weight: 600; z-index: 30; pointer-events: none; }
+.drop.on { display: grid; }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .side { display: none; position: fixed; inset: 0 auto 0 0; width: 264px; z-index: 15; box-shadow: var(--shadow); }
+  .side.open { display: flex; }
+  .topbar { display: flex; }
+  .cards { grid-template-columns: 1fr; }
+  .bubble { max-width: 92%; }
+  .hint { display: none; }
+  .pending .frame, .pending.lanskap .frame { width: min(100%, 320px); }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-v" viewBox="0 0 32 32"><path d="M9 9.5L16 23l7-13.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20 11.5l-8.2 8.2a5 5 0 01-7-7L13 4.4a3.3 3.3 0 014.7 4.7l-8.3 8.3a1.7 1.7 0 01-2.4-2.4l7.6-7.6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 00-3-3L5 17v3zM13.5 7.5l3 3"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0113.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 01-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V8M20 16v2.5a1.5 1.5 0 01-1.5 1.5H16M8 20H5.5A1.5 1.5 0 014 18.5V16"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 011.5 1.5v8a1.5 1.5 0 01-1.5 1.5h-6.5L8 20v-3.5H5A1.5 1.5 0 013.5 15V7A1.5 1.5 0 015 5.5z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10.5 21 19 10h-6.2L13 3z"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 4.5a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 005.5 1.2V5.8a2.7 2.7 0 00-2.5-1.3zM14.5 4.5a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-5.5 1.2"/></symbol>
+  <symbol id="i-face" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 10v.5M15 10v.5M8.5 14.5a4.5 4.5 0 007 0"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-sq" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></symbol>
+  <symbol id="i-tall" viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17" rx="2.5"/></symbol>
+  <symbol id="i-wide" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="10" rx="2.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2a1.7 1.7 0 00-1.7-1.7H6.2a1.7 1.7 0 00-1.7 1.7v7.6a1.7 1.7 0 001.7 1.7h2.3"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 3.5h7.8L19 8.2V19.5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 015 19.5v-14.5A1.5 1.5 0 016.5 3.5z"/><path d="M14 3.5v4.7h4.8M8.5 13h7M8.5 16.5h5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5s1.1-6.1 3.4-8.5z"/></symbol>
+  <symbol id="i-mem" viewBox="0 0 24 24"><path d="M6 4.5h10.5A1.5 1.5 0 0118 6v13.5H7.5A1.5 1.5 0 016 18V4.5z"/><path d="M6 18a1.5 1.5 0 011.5-1.5H18M9.5 8.5h5M9.5 11.5h5"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><span class="logo"><svg><use href="#i-v"/></svg></span><div>Voz.AI<small>AI pribadi · lokal</small></div></div>
+    <button class="newchat" id="newChat"><svg class="ic"><use href="#i-plus"/></svg> Chat baru</button>
+    <div class="sidelabel">Percakapan</div>
+    <ul class="convs" id="convList"></ul>
+    <div class="sidefoot">
+      <button class="navbtn" id="navMemory" title="Yang sudah dipelajari Voz.AI"><svg class="ic"><use href="#i-mem"/></svg> Memori<span class="grow"></span><span class="mcount" id="memCount"></span></button>
+      <button class="navbtn" id="navGallery"><svg class="ic"><use href="#i-img"/></svg> Galeri foto</button>
+      <button class="navbtn" id="navHp" hidden title="Buka Voz.AI dari HP yang tersambung ke WiFi yang sama"><svg class="ic"><use href="#i-globe"/></svg> Buka di HP</button>
+      <div class="status">
+        <span id="stChat" class="pill">Chat</span>
+        <span id="stImg" class="pill">Gambar</span>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <button class="round" id="menuBtn" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <b>Voz.AI</b>
+    </div>
+
+    <section class="view on" id="viewChat">
+      <div class="msgs" id="msgs"><div class="inner" id="inner"></div></div>
+      <form class="composer" id="form">
+        <div class="cbox">
+          <div class="ctx" id="ctx"></div>
+          <div class="inputrow">
+            <label class="round" id="attachBtn" title="Lampirkan file: foto, teks, PDF, dll. (bisa juga tempel / seret ke sini)"><svg class="ic"><use href="#i-clip"/></svg><input type="file" id="file" hidden></label>
+            <textarea id="input" rows="1" placeholder="Tanya apa saja, atau tulis “buatkan foto …”"></textarea>
+            <button type="button" class="round stop" id="stop" hidden title="Hentikan"><svg class="ic"><use href="#i-stop"/></svg></button>
+            <button type="submit" class="round send" id="send" title="Kirim (Enter)"><svg class="ic"><use href="#i-send"/></svg></button>
+          </div>
+          <div class="opts">
+            <span class="seg mode" id="segMode" title="Chat: tulisanmu langsung dijawab model chat. Foto: tulisanmu langsung jadi foto. Kode: menulis & memperbaiki script dengan model khusus kode.">
+              <button type="button" data-v="chat"><svg class="ic"><use href="#i-chat"/></svg>Chat</button>
+              <button type="button" data-v="foto"><svg class="ic"><use href="#i-img"/></svg>Foto</button>
+              <button type="button" data-v="kode"><svg class="ic"><use href="#i-code"/></svg>Kode</button>
+            </span>
+            <span class="optgroup" id="chatOpts">
+              <span class="seg" id="segModel" title="Otomatis (disarankan): obrolan biasa dijawab Qwen 4B resmi yang penalarannya lebih benar, topik dewasa dijawab Qwen Abliterated. Abliterated: selalu Qwen 4B dengan penolakan yang dikurangi. Kilat: Qwen 2B, lebih cepat.">
+                <button type="button" data-v="otomatis"><svg class="ic"><use href="#i-brain"/></svg>Otomatis</button>
+                <button type="button" data-v="abliterated">Abliterated</button>
+                <button type="button" data-v="cepat"><svg class="ic"><use href="#i-bolt"/></svg>Kilat</button>
+              </span>
+              <span class="seg" id="segKode" hidden title="Teliti: Xiaomi MiMo v2.6 9B, model khusus kode, paling akurat tapi lambat (sebagian berjalan di CPU, ±4 token/detik). Cepat: Qwen 4B penuh di GPU, ±10x lebih cepat tapi lebih sering salah. Keduanya memakai pegangan API (Roblox Luau, Blender Python, SketchUp Ruby, PowerShell, JavaScript, Python) dan pemeriksa kesalahan umum.">
+                <button type="button" data-v="teliti"><svg class="ic"><use href="#i-code"/></svg>Teliti · MiMo 9B</button>
+                <button type="button" data-v="cepat"><svg class="ic"><use href="#i-bolt"/></svg>Cepat · Qwen 4B</button>
+              </span>
+              <label title="Otomatis: pertanyaan yang butuh penalaran sudah dipikirkan dulu tanpa perlu dicentang (ketik &quot;singkat saja&quot; untuk jawaban cepat). Centang = selalu berpikir dulu."><input type="checkbox" id="think"> Selalu berpikir</label>
+              <label id="learnLbl" title="Nyala: setiap pesan teks dicarikan dulu di internet (3 halaman teratas dibaca), lalu fakta penting dari web dan dari ceritamu dicatat ke Memori. Makin sering dipakai, makin banyak yang Voz.AI tahu; modelnya tetap sama. Mati: tanpa internet dan tanpa mencatat (/cari … dan link yang ditempel tetap dibuka)."><input type="checkbox" id="learn"> Belajar otomatis</label>
+              <label id="deepLbl" title="Otomatis: ketik kata seperti &quot;riset&quot;, &quot;dalami&quot;, &quot;bandingkan&quot;, atau &quot;kupas tuntas&quot; dan riset mendalam langsung jalan tanpa dicentang. Centang = semua pertanyaan diriset mendalam. Nyala: pertanyaan yang butuh informasi dicarikan dengan 3–5 kueri dari sudut berbeda, sampai 12 halaman dibaca, lalu sumbernya dibandingkan (mana yang sepakat, berbeda, dan paling baru) dan diringkas dengan rinci. Lebih lama, sekitar 1–2 menit. Sapaan dan obrolan ringan tetap dijawab langsung. Bisa juga per pesan: /riset …"><input type="checkbox" id="deep"> Selalu riset mendalam</label>
+            </span>
+            <span class="optgroup" id="fotoOpts" hidden>
+              <span class="seg" id="segSize" title="Bentuk foto baru">
+                <button type="button" data-v="persegi"><svg class="ic"><use href="#i-sq"/></svg></button>
+                <button type="button" data-v="potret"><svg class="ic"><use href="#i-tall"/></svg></button>
+                <button type="button" data-v="lanskap"><svg class="ic"><use href="#i-wide"/></svg></button>
+              </span>
+              <span class="seg" id="segQuality" title="Cepat: 12 langkah FLUX.3 (±1,5–2 menit di laptop ini). Detail: 16 langkah, lebih rapi, ±30% lebih lama.">
+                <button type="button" data-v="cepat">Cepat</button>
+                <button type="button" data-v="bagus">Detail</button>
+              </span>
+              <label hidden title="Nyala (disarankan): Qwen 4B memahami permintaanmu (termasuk “ganti …”, “tidak usah …”, “-nya”), menerjemahkan ke bahasa Inggris dengan setia, memakai referensi tampilan dari web, dan memastikan semua detailmu ada. Mati: tulisanmu dikirim apa adanya; model gambar hanya paham bahasa Inggris, jadi hasilnya sering meleset."><input hidden type="checkbox" id="enhance"> Pahami &amp; terjemahkan prompt (AI)</label>
+            </span>
+            <span class="hint">Enter kirim · Shift+Enter baris baru</span>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="view" id="viewGallery">
+      <div class="gh"><h2>Galeri foto</h2><span id="gCount"></span><span class="grow"></span><button class="act" id="backChat"><svg class="ic"><use href="#i-chat"/></svg> Kembali ke chat</button></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="view" id="viewMemory">
+      <div class="gh"><h2>Memori</h2><span id="mCount"></span><span class="grow"></span><button class="act" id="memBack"><svg class="ic"><use href="#i-chat"/></svg> Kembali ke chat</button></div>
+      <div class="mwrap">
+        <p class="mlead">Voz.AI membaca catatan ini sebelum menjawab: catatanmu dan fakta tentangmu selalu, fakta dari web kalau berkaitan dengan pertanyaan. Saat <b>Belajar otomatis</b> nyala, fakta baru ditambah sendiri; fakta yang mirip diganti versi terbarunya.</p>
+        <form class="mrow" id="learnForm"><input class="field" id="learnInput" placeholder="Pelajari dari web: tulis topik atau tempel link…" autocomplete="off"><button class="act primary" id="learnBtn"><svg class="ic"><use href="#i-globe"/></svg> Pelajari</button></form>
+        <div class="mstat" id="learnStat" hidden></div>
+        <form class="mrow" id="noteForm"><input class="field" id="noteInput" placeholder="Tambah catatan sendiri, misal: Aku tinggal di Bandung" autocomplete="off"><button class="act">Simpan</button></form>
+        <div class="mtools"><input class="field" id="memFilter" placeholder="Saring memori…" autocomplete="off"><span class="grow"></span><button class="act danger" id="memClear" hidden><svg class="ic"><use href="#i-trash"/></svg> Hapus semua</button></div>
+        <div class="mlist" id="memList"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="hpDialog">
+  <div class="hpbox">
+    <h3>Buka Voz.AI di HP</h3>
+    <ol>
+      <li>Sambungkan HP ke WiFi yang sama dengan laptop ini.</li>
+      <li>Buka alamat ini di browser HP:<div class="hpalamat" id="hpAlamat"></div></li>
+      <li>Masukkan kode akses:<div class="hpkode" id="hpKode"></div></li>
+    </ol>
+    <p class="hpcatatan" id="hpCatatan">Kode hanya diminta sekali per HP. Kalau halamannya tidak terbuka, izinkan Node.js di Windows Firewall untuk jaringan ini.</p>
+    <label class="hpsaklar"><input type="checkbox" id="hpLan"> Izinkan perangkat lain di WiFi ini</label>
+    <div class="actions">
+      <button class="act" id="hpGanti" title="HP yang sudah masuk harus memasukkan kode baru">Ganti kode</button>
+      <span class="grow"></span>
+      <button class="act" id="hpTutup">Tutup</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="viewer">
+  <div class="viewer">
+    <img id="vImg" alt="">
+    <div class="info" id="vInfo"></div>
+    <div class="actions">
+      <a class="act" id="vDown" download><svg class="ic"><use href="#i-down"/></svg> Unduh</a>
+      <button class="act" id="vReuse"><svg class="ic"><use href="#i-edit"/></svg> Pakai prompt ini</button>
+      <button class="act danger" id="vDel"><svg class="ic"><use href="#i-trash"/></svg> Hapus</button>
+      <span class="grow"></span>
+      <button class="act" id="vClose">Tutup</button>
+    </div>
+  </div>
+</dialog>
+<div class="drop" id="drop">Lepas file di sini</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (n) => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* penuh / diblokir */ } },
+};
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2400); }
+const newSeed = () => Math.floor(Math.random() * 1e15);
+const JSON_H = { 'Content-Type': 'application/json' };
+const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : '#');
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+
+/* ---------- markdown (judul, daftar bertingkat, tabel, kutipan, link, sitasi [1], blok kode) ---------- */
+// Nama situs pendek untuk sitasi: id.wikipedia.org -> wikipedia, bps.go.id -> bps
+const SUFFIX = new Set(['com', 'co', 'id', 'org', 'net', 'go', 'ac', 'or', 'web', 'my', 'sch', 'gov', 'edu', 'io', 'info', 'biz', 'uk', 'au', 'us', 'tv', 'news']);
+function siteName(u) {
+  const parts = hostOf(u).split('.');
+  while (parts.length > 1 && SUFFIX.has(parts[parts.length - 1])) parts.pop();
+  return parts[parts.length - 1] || hostOf(u) || 'sumber';
+}
+function citeHtml(n, sources) {
+  const s = sources[Number(n) - 1];
+  if (!s) return `<a class="cite">${esc(n)}</a>`;
+  return `<a class="cite" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer" title="${esc(s.title || s.url)}">${esc(siteName(s.url))}</a>`;
+}
+function inlineMd(s, ctx = {}) {
+  const codes = [];
+  let t = String(s).replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  t = esc(t)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]*[^\s<).,;:!?])/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+  if (ctx.sources && ctx.sources.length) {
+    t = t.replace(/\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\]/g, (m, nums) => nums.split(/\s*,\s*/).map((n) => citeHtml(n, ctx.sources)).join(''));
+  }
+  t = t
+    .replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>')
+    .replace(/~~([^~]+)~~/g, '<del>$1</del>');
+  return t.replace(/\u0000(\d+)\u0000/g, (m, i) => `<code>${esc(codes[Number(i)])}</code>`);
+}
+const RE_TSEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+function splitRow(line) {
+  let s = line.trim();
+  if (s.startsWith('|')) s = s.slice(1);
+  if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+  return s.split(/(?<!\\)\|/).map((x) => x.trim().replace(/\\\|/g, '|'));
+}
+function blockMd(text, ctx) {
+  const lines = text.split('\n');
+  const inl = (s) => inlineMd(s, ctx);
+  const stack = []; // daftar bertingkat: { tag, indent, li }
+  let out = '', para = [];
+  const flush = () => { if (para.length) { out += '<p>' + para.map(inl).join('<br>') + '</p>'; para = []; } };
+  const closeTo = (indent) => {
+    while (stack.length && stack[stack.length - 1].indent > indent) { const l = stack.pop(); out += (l.li ? '</li>' : '') + `</${l.tag}>`; }
+  };
+  for (let k = 0; k < lines.length; k++) {
+    const line = lines[k];
+    let m;
+    if (!line.trim()) { flush(); continue; } // baris kosong di antara butir daftar tidak memutus daftarnya
+    if ((m = line.match(/^(\s*)([-*+•]|\d{1,3}[.)])\s+(.*)$/))) {
+      flush();
+      const indent = m[1].replace(/\t/g, '    ').length;
+      const tag = /\d/.test(m[2]) ? 'ol' : 'ul';
+      closeTo(indent);
+      let top = stack[stack.length - 1];
+      if (top && top.indent === indent && top.tag !== tag) { closeTo(indent - 1); top = stack[stack.length - 1]; }
+      if (!top || top.indent < indent) {
+        const n = parseInt(m[2], 10);
+        out += tag === 'ol' && n > 1 ? `<ol start="${n}">` : `<${tag}>`;
+        top = { tag, indent, li: false };
+        stack.push(top);
+      }
+      if (top.li) out += '</li>';
+      out += '<li>' + inl(m[3]);
+      top.li = true;
+      continue;
+    }
+    if (stack.length) {
+      if (/^\s+\S/.test(line)) { out += '<br>' + inl(line.trim()); continue; } // lanjutan butir daftar
+      closeTo(-1);
+    }
+    if ((m = line.match(/^\s*(#{1,6})\s+(.*?)\s*#*\s*$/))) { flush(); const h = Math.min(m[1].length + 1, 5); out += `<h${h}>${inl(m[2])}</h${h}>`; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { flush(); out += '<hr>'; continue; }
+    if (line.includes('|') && k + 1 < lines.length && lines[k + 1].includes('|') && RE_TSEP.test(lines[k + 1])) {
+      flush();
+      const head = splitRow(line);
+      const align = splitRow(lines[k + 1]).map((c) => (/^:-+:$/.test(c) ? 'center' : /-+:$/.test(c) ? 'right' : ''));
+      const al = (x) => (align[x] ? ` style="text-align:${align[x]}"` : '');
+      let html = '<div class="tbl"><table><thead><tr>' + head.map((h, x) => `<th${al(x)}>${inl(h)}</th>`).join('') + '</tr></thead><tbody>';
+      for (k += 2; k < lines.length && lines[k].includes('|') && lines[k].trim(); k++) {
+        const cells = splitRow(lines[k]);
+        html += '<tr>' + head.map((_, x) => `<td${al(x)}>${inl(cells[x] || '')}</td>`).join('') + '</tr>';
+      }
+      k--;
+      out += html + '</tbody></table></div>';
+      continue;
+    }
+    if ((m = line.match(/^\s*>\s?(.*)$/))) {
+      flush();
+      const q = [m[1]];
+      while (k + 1 < lines.length && (m = lines[k + 1].match(/^\s*>\s?(.*)$/))) { q.push(m[1]); k++; }
+      out += '<blockquote>' + q.map(inl).join('<br>') + '</blockquote>';
+      continue;
+    }
+    para.push(line.trim());
+  }
+  flush(); closeTo(-1);
+  return out;
+}
+function md(src, ctx = {}) {
+  return String(src || '').split('```').map((part, i) => {
+    if (i % 2 === 0) return blockMd(part, ctx);
+    const nl = part.indexOf('\n');
+    const lang = nl >= 0 ? part.slice(0, nl).trim() : '';
+    const code = nl >= 0 ? part.slice(nl + 1) : part;
+    return `<div class="codeblk"><div class="codehead"><span>${esc(lang || 'kode')}</span><button type="button" class="copy" data-copy>${ic('copy')}Salin</button></div><pre><code>${esc(code.replace(/\n$/, ''))}</code></pre></div>`;
+  }).join('');
+}
+async function copyText(t, btn) {
+  try { await navigator.clipboard.writeText(t); } catch {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  const old = btn.innerHTML;
+  btn.innerHTML = ic('check') + 'Tersalin';
+  setTimeout(() => { btn.innerHTML = old; }, 1400);
+}
+
+/* ---------- keadaan ---------- */
+let convs = store.get('asisten.convs', []);
+let currentId = store.get('asisten.current', null);
+// Setelan awal: Qwen Abliterated, gambar persegi, kualitas Cepat, "Rapikan & terjemahkan" nyala, "Belajar otomatis" nyala.
+const settings = Object.assign({ mode: 'chat', model: 'otomatis', think: false, size: 'persegi', quality: 'cepat', enhance: true, learn: true, deep: false, kodeModel: 'teliti' }, store.get('voz.settings4', {}));
+if (settings.model === 'pintar') { settings.model = 'otomatis'; store.set('voz.settings4', settings); }
+// Riset mendalam: dulu bawaannya selalu nyala (tiap pertanyaan 1–2 menit). Sekarang otomatis dari ketikan ("riset",
+// "dalami", "bandingkan", "kupas tuntas"), jadi centangnya dimatikan SEKALI; setelah itu pilihan pengguna dihormati.
+let deepPindah = false;
+if (!settings.deepV2) { deepPindah = !!settings.deep; settings.deep = false; settings.deepV2 = true; store.set('voz.settings4', settings); }
+let modelPindah = false;
+if (!settings.modelV2) { modelPindah = settings.model === 'abliterated'; if (modelPindah) settings.model = 'otomatis'; settings.modelV2 = true; store.set('voz.settings4', settings); }
+// Penulis prompt versi baru (setia, tidak menolak, paham konteks): dinyalakan lagi SEKALI, karena dulu dimatikan
+// waktu versi lama masih suka menolak dan menambah hal yang tidak diminta. Setelah ini pilihanmu dihormati.
+let enhanceReset = false;
+if (!settings.enhanceV2) { enhanceReset = !settings.enhance; settings.enhance = true; settings.enhanceV2 = true; delete settings.webImg; store.set('voz.settings4', settings); }
+let reviseTarget = null; // gambar yang akan direvisi (tombol Revisi)
+let busy = false, ctrl = null, activeJob = null, attach = null, galleryItems = [], viewing = null;
+let routing = false; // sedang menanyakan jalur ketikan ke server (/api/niat): cegah kirim ganda
+
+function currentConv() {
+  let c = convs.find((x) => x.id === currentId);
+  if (!c) { c = { id: Date.now().toString(36), title: 'Chat baru', messages: [], seed: newSeed(), updated: Date.now() }; convs.unshift(c); currentId = c.id; }
+  if (c.seed == null) c.seed = newSeed();
+  return c;
+}
+function saveConvs() {
+  const slim = convs.slice(0, 60).map((c) => ({
+    ...c,
+    photoRef: undefined, // sisa fitur foto referensi (sudah dicabut) tidak ikut disimpan
+    messages: c.messages.filter((m) => !m.pending).map(({ images, ...m }) => (m.att && m.att.text ? { ...m, att: { ...m.att, text: undefined } } : m)), // isi berkas tidak disimpan (bisa besar)
+  }));
+  store.set('asisten.convs', slim);
+  store.set('asisten.current', currentId);
+}
+function saveSettings() { store.set('voz.settings4', settings); }
+
+/* ---------- obrolan atau gambar: tombol mode, /gambar, atau kalimat "buatkan foto ..." ---------- */
+const RE_PHOTO_CMD = /^\s*(tolong\s+|coba\s+)?(buat|buatin|buatkan|bikin|bikinin|bikinkan|generate|ciptakan|hasilkan|gambarin|gambarkan|create|make|draw)\s+(sebuah |satu |1 |a |an )?(foto|gambar|potret|image|photo|picture)\b/i;
+const RE_ASKING = /\b(nggak|ngga|gak|ga|enggak|tidak|kah)\s*\??\s*$|^\s*(apa|apakah|kenapa|mengapa|kok|gimana|bagaimana)\b/i;
+const RE_NOT_IMAGE = /^\s*(?:oke|ok|okay|okey|sip|siap|mantap|makasih|makasi|terima\s*kasih|thanks|thx|iya|ya|yap|tidak|nggak|gak|ga|halo|hai|hi|hello|wkwk\w*|haha\w*|hehe\w*)\s*[.!?]*\s*$|^\s*(?:kenapa|mengapa|kok)\b/i;
+function isPhotoRequest(text, forcePhoto) {
+  return settings.mode === 'foto' || forcePhoto || (RE_PHOTO_CMD.test(text) && !RE_ASKING.test(text));
+}
+
+/* ---------- tampilan pesan ---------- */
+const AVATAR = '<div class="avatar"><svg><use href="#i-v"/></svg></div>';
+
+function imageHtml(m, i) {
+  // "Prompt yang akan digambar" tidak ditampilkan lagi saat proses (permintaan pengguna: terlalu panjang).
+  // Prompt tetap bisa dilihat lewat "Lihat prompt" (tertutup) di bawah gambar yang sudah jadi.
+  const promptPreview = '';
+  if (!m.url) {
+    if (m.error) return `<div class="imgcard"><div class="errbox">${esc(m.error)}</div>${promptPreview}</div>`;
+    return `<div class="imgcard pending ${esc(m.size || 'persegi')}"><div class="proses">Proses</div><div class="frame"></div></div>`;
+  }
+  return `<div class="imgcard"><div class="frame"><img class="gen" src="${m.url}" data-i="${i}" alt=""></div>
+    <div class="imgbar"><span class="tag">${m.mode === 'revisi' ? 'Revisi' : 'Gambar'}</span>
+      <button class="act" data-act="revisi" data-i="${i}" title="Ubah bagian tertentu dari gambar ini">${ic('edit')}Revisi</button>
+      <button class="act" data-act="deteksi" data-i="${i}" title="Kenali isi gambar &amp; tandai objeknya">${ic('scan')}Deteksi</button>
+      <button class="act" data-act="vary" data-i="${i}" title="Prompt yang sama, hasil berbeda">${ic('dice')}Variasi</button>
+      <a class="act" href="${m.url}" download="${esc((m.file || 'voz.png').split('/').pop())}">${ic('down')}Unduh</a></div>
+    ${/* prompt hasil penulis tidak ditampilkan (permintaan pengguna): langsung hasil saja */ ''}
+    ${m.error ? `<div class="errbox" style="margin-top:8px">${esc(m.error)}</div>` : ''}</div>`;
+}
+
+const WARNA_KOTAK = ['#e5484d', '#3e8ef7', '#30a46c', '#f5a524', '#8e4ec6', '#12a594', '#e93d82', '#f76b15'];
+function deteksiHtml(m) {
+  if (m.pending) return `<div class="detcard"><div class="dframe"><img src="${m.url}" alt="" style="opacity:.55"></div><div class="proses" style="margin-top:8px">Proses</div></div>`;
+  if (m.error) return `<div class="errbox">${esc(m.error)}</div>`;
+  const obj = m.objek || [];
+  const warna = (k) => WARNA_KOTAK[k % WARNA_KOTAK.length];
+  const boxes = obj.map((o, k) => `<div class="dbox${o.y < 6 ? ' top' : ''}" style="left:${o.x}%;top:${o.y}%;width:${o.w}%;height:${o.h}%;--c:${warna(k)}"><span>${k + 1}. ${esc(o.label)}</span></div>`).join('');
+  const daftar = obj.length
+    ? `<div class="dlist">${obj.map((o, k) => `<span style="--c:${warna(k)}"><i></i>${k + 1}. ${esc(o.label)}</span>`).join('')}</div>`
+    : '<p style="color:var(--muted)">Tidak ada objek yang bisa ditandai dengan yakin.</p>';
+  return `<div class="detcard"><div class="dframe"><img src="${m.url}" alt="">${boxes}</div>${m.ringkasan ? md(m.ringkasan) : ''}${daftar}</div>`;
+}
+
+// Membuang penanda sumber seperti " [1]" atau " [2][3]" dari teks jawaban, kecuali di dalam blok kode.
+function tanpaRujukan(teks) {
+  return String(teks).split(/(```[\s\S]*?(?:```|$))/).map((bagian, i) =>
+    (i % 2 ? bagian : bagian.replace(/[ \t]*(?:\[\d{1,2}\])+(?=[\s.,;:!?)]|$)/gm, ''))).join('');
+}
+
+function sourcesHtml(list) {
+  return `<div class="srcrow"><span class="lbl">${ic('globe')}Sumber</span>${list.map((s, k) =>
+    `<a class="schip" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer" title="${esc(s.title || s.url)}"><span class="n">${k + 1}</span><b>${esc(siteName(s.url))}</b></a>`).join('')}</div>`;
+}
+function learnedHtml(list) {
+  const fresh = list.filter((f) => f.status !== 'sama');
+  if (!fresh.length) return '';
+  return `<details class="src mem"><summary>${ic('mem')}Memori diperbarui · ${fresh.length} fakta</summary><ul>${fresh.map((f) =>
+    `<li>${esc(f.text)}<span class="badge">${f.status === 'diperbarui' ? 'diperbarui' : 'baru'}</span></li>`).join('')}</ul></details>`;
+}
+
+function fileChipHtml(a) {
+  const info = [a.label, a.size != null ? fmtBytes(a.size) : '', a.truncated ? 'dipotong' : '', a.readable === false ? 'isi belum bisa dibaca' : ''].filter(Boolean).join(' · ');
+  return `<div class="fchip">${ic('file')}<span><b>${esc(a.name)}</b><small>${esc(info)}</small></span></div>`;
+}
+function msgHtml(m, i, isLast, c) {
+  if (m.role === 'user') {
+    const img = !m.att ? '' : isFileAtt(m.att) ? fileChipHtml(m.att) : `<img class="att" src="${m.att.url}" data-zoom="${esc(m.att.file)}" alt="">`;
+    const acts = m.att && !isFileAtt(m.att) && m.att.file && !m.att.revisi ? `<div class="uacts"><button type="button" class="mini" data-act="revisi" data-i="${i}">${ic('edit')}Revisi</button><button type="button" class="mini" data-act="deteksi" data-i="${i}">${ic('scan')}Deteksi</button></div>` : '';
+    return `<div class="msg user"><div class="bubble">${img}${m.content ? `<div class="utext">${esc(m.content)}</div>` : ''}</div>${acts}</div>`;
+  }
+  let inner = '';
+  if (m.kind === 'image') inner = imageHtml(m, i, isLast, c);
+  else if (m.kind === 'deteksi') inner = deteksiHtml(m);
+  else {
+    // Permintaan pengguna: pencarian web, riset mendalam, sumber, pembaruan memori, dan proses berpikir TIDAK ditampilkan.
+    // Selama belum ada jawaban, yang terlihat hanya tulisan "Proses"; setelah itu langsung jawabannya.
+    // Penanda sumber [1][2] di jawaban berbasis web ikut disembunyikan (di luar blok kode).
+    inner += m.content ? md(m.sources && m.sources.length ? tanpaRujukan(m.content) : m.content, {}) : '';
+    if (m.error) inner += `<div class="errbox">${esc(m.error)}</div>`;
+    if (!m.content && !m.error && !m.pending && !m.status) inner += '<p style="color:var(--muted)">(kosong)</p>';
+    if (!m.content && !m.error && (m.pending || m.status)) inner += '<div class="proses">Proses</div>';
+    // Mode Kode: kesalahan umum yang ditemukan pemeriksa otomatis di kode jawaban (API karangan, fungsi usang, salah tipe).
+    if (m.kodeCek && m.kodeCek.length) {
+      const minta = 'Perbaiki script tadi dan tulis ulang versi lengkapnya. Masalah yang ditemukan: ' + m.kodeCek.map((k) => k.pesan).join(' ');
+      inner += `<div class="kodecek"><b>${ic('code')}Cek otomatis: ${m.kodeCek.length} hal perlu diperiksa</b><ul>${m.kodeCek.map((k) => `<li>${esc(k.pesan)}</li>`).join('')}</ul>` +
+        `<button type="button" class="mini" data-fill="${esc(minta)}" data-mode="kode">Minta perbaikan</button></div>`;
+    }
+    if (!m.pending && m.content) inner += `<div class="msgbar"><button type="button" class="mini" data-copymsg="${i}" title="Salin jawaban">${ic('copy')}Salin</button></div>`;
+  }
+  const cursor = m.pending && m.kind !== 'image' && m.kind !== 'deteksi' && m.content ? ' cursor' : '';
+  return `<div class="msg assistant">${AVATAR}<div class="body${cursor}">${inner}</div></div>`;
+}
+
+// [ikon, judul, keterangan, teks yang dikirim (null = buka pemilih foto), jalur]
+const STARTERS = [
+  ['img', 'Buat gambar', 'Mobil sport merah di jalan pegunungan saat matahari terbenam', 'mobil sport merah di jalan pegunungan saat matahari terbenam', 'foto'],
+  ['face', 'Tanya soal foto', 'Lampirkan foto, lalu tanyakan isinya', null, 'chat'],
+  ['chat', 'Rencana belajar', 'Buatkan rencana belajar Python 4 minggu', 'Buatkan rencana belajar Python 4 minggu untuk pemula', 'chat'],
+  ['code', 'Script Roblox', 'Pintu rahasia yang terbuka saat disentuh pemain', 'Buat script Roblox Luau (Script di ServerScriptService): part "PintuRahasia" di Workspace jadi transparan dan bisa dilewati selama 3 detik saat disentuh pemain, pakai debounce.', 'kode'],
+];
+function renderMsgs() {
+  const c = convs.find((x) => x.id === currentId);
+  const box = $('#inner');
+  if (!c || !c.messages.length) {
+    box.innerHTML = `<div class="hello"><span class="logo"><svg><use href="#i-v"/></svg></span>
+      <h1>Halo, aku <b>Voz.AI</b></h1>
+      <p>Pilih <b>Chat</b>, <b>Foto</b>, atau <b>Kode</b> di bawah kotak tulis. Model AI-nya jalan di laptopmu sendiri. Dengan <b>Riset mendalam</b>, Voz.AI mencari dari banyak sumber di internet lalu membandingkannya; mode <b>Kode</b> menulis dan memperbaiki script (Roblox, Blender, SketchUp, dan lainnya).</p>
+      <div class="cards">${STARTERS.map((s, i) => `<button class="card" data-s="${i}"><span class="cic">${ic(s[0])}</span><span><b>${s[1]}</b><span>${esc(s[2])}</span></span></button>`).join('')}</div></div>`;
+    return;
+  }
+  box.innerHTML = c.messages.map((m, i) => msgHtml(m, i, i === c.messages.length - 1, c)).join('');
+  scrollDown();
+  // Foto yang baru selesai dimuat menambah tinggi halaman: tetap di bawah.
+  box.querySelectorAll('img').forEach((im) => { if (!im.complete) im.addEventListener('load', () => { if (isNearBottom(900)) scrollDown(); }, { once: true }); });
+}
+function updateLast() {
+  const c = currentConv();
+  const box = $('#inner');
+  const el = box.lastElementChild;
+  const i = c.messages.length - 1;
+  if (!el || !el.classList.contains('msg') || box.children.length !== c.messages.length) return renderMsgs();
+  const near = isNearBottom();
+  // Kotak lipat (proses berpikir, sumber web, memori) tetap terbuka/tertutup seperti sebelumnya.
+  const was = new Map([...el.querySelectorAll('details')].map((d) => [d.className, d.open]));
+  el.outerHTML = msgHtml(c.messages[i], i, true, c);
+  box.lastElementChild.querySelectorAll('details').forEach((d) => { if (was.has(d.className)) d.open = was.get(d.className); });
+  if (near) scrollDown();
+}
+function isNearBottom(slack = 160) { const m = $('#msgs'); return m.scrollHeight - m.scrollTop - m.clientHeight < slack; }
+function scrollDown() { const m = $('#msgs'); m.scrollTo({ top: m.scrollHeight, behavior: 'instant' }); }
+let raf = 0;
+function scheduleUpdate() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; updateLast(); }); }
+
+function renderConvList() {
+  const ul = $('#convList');
+  ul.innerHTML = '';
+  for (const c of convs) {
+    const li = document.createElement('li');
+    li.className = c.id === currentId ? 'on' : '';
+    li.innerHTML = `<span>${esc(c.title)}</span><button title="Hapus percakapan">${ic('x')}</button>`;
+    li.addEventListener('click', () => { if (busy) return; currentId = c.id; saveConvs(); showView('chat'); renderAll(); });
+    li.querySelector('button').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (busy || !confirm('Hapus percakapan "' + c.title + '"?')) return;
+      fetch('/api/sesi/hapus', { method: 'POST', headers: JSON_H, body: JSON.stringify({ id: c.id }) }).catch(() => {});
+      convs = convs.filter((x) => x !== c);
+      if (currentId === c.id) currentId = convs[0] ? convs[0].id : null;
+      saveConvs(); renderAll();
+    });
+    ul.appendChild(li);
+  }
+}
+
+// Chip di atas kotak tulis: foto terlampir (untuk ditanyakan ke model chat).
+function renderCtx() {
+  let h = '';
+  // Topik sesi yang sedang dipahami Voz.AI (arahkan kursor untuk melihat ringkasannya).
+  const cur = convs.find((x) => x.id === currentId);
+  // Mode Foto dengan penulis prompt mati: tulisan Indonesia dikirim mentah ke model gambar yang hanya paham bahasa Inggris.
+  if (false) { // penulis prompt sekarang otomatis: chip "Mode mentah" tidak diperlukan lagi
+    h += `<button type="button" class="cchip sug" data-enhance-on title="Nyalakan Pahami &amp; terjemahkan prompt">Mode mentah: model gambar hanya paham bahasa Inggris. Klik untuk menyalakan “Pahami &amp; terjemahkan”.</button>`;
+  }
+  if (cur && cur.ctx && cur.ctx.topic && settings.mode === 'chat') {
+    h += `<span class="cchip sesi" title="Yang Voz.AI pahami dari sesi ini:\n${esc(cur.ctx.summary || '')}">${ic('chat')}Topik sesi: <b>${esc(cur.ctx.topic)}</b></span>`;
+  }
+  if (reviseTarget) {
+    h += `<span class="cchip"><img src="${reviseTarget.url}" alt=""> Merevisi gambar ini: tulis perubahannya <button type="button" data-ctx="revisi" title="Batal">${ic('x')}</button></span>`;
+  }
+  if (attach && isFileAtt(attach)) {
+    h += `<span class="cchip">${ic('file')}<span class="cnama"><b>${esc(attach.name)}</b> · ${esc(attach.label)}</span><button type="button" data-ctx="attach" title="Batal">${ic('x')}</button></span>`;
+    if (!attach.uploading && attach.readable && !$('#input').value.trim()) h += `<button type="button" class="cchip sug" data-send="Ringkas file ini" data-as="chat">Ringkas file ini</button>`;
+  } else if (attach) {
+    const fotoMode = settings.mode === 'foto';
+    h += `<span class="cchip"><img src="${attach.dataUrl}" alt=""> ${fotoMode ? 'Foto untuk direvisi: tulis perubahannya' : 'Foto terlampir'} <button type="button" data-ctx="attach" title="Batal">${ic('x')}</button></span>`;
+    if (!$('#input').value.trim()) {
+      if (!fotoMode) h += `<button type="button" class="cchip sug" data-send="Jelaskan isi foto ini" data-as="chat">Jelaskan foto ini</button>`;
+      h += `<button type="button" class="cchip sug" data-send="/deteksi">Deteksi objek</button>`;
+    }
+  }
+  $('#ctx').innerHTML = h;
+}
+function renderOpts() {
+  const foto = settings.mode === 'foto';
+  const kodeOn = settings.mode === 'kode';
+  // Mode Kode: model tetap MiMo 9B, tanpa web otomatis & riset mendalam (web hanya lewat /cari atau link dokumentasi).
+  $('#segModel').hidden = kodeOn;
+  $('#segKode').hidden = !kodeOn;
+  document.querySelectorAll('#segKode button').forEach((b) => b.classList.toggle('on', b.dataset.v === settings.kodeModel));
+  $('#learnLbl').hidden = kodeOn;
+  $('#deepLbl').hidden = kodeOn;
+  document.querySelectorAll('#segMode button').forEach((b) => b.classList.toggle('on', b.dataset.v === settings.mode));
+  document.querySelectorAll('#segModel button').forEach((b) => b.classList.toggle('on', b.dataset.v === settings.model));
+  document.querySelectorAll('#segSize button').forEach((b) => b.classList.toggle('on', b.dataset.v === settings.size));
+  document.querySelectorAll('#segQuality button').forEach((b) => b.classList.toggle('on', b.dataset.v === settings.quality));
+  $('#chatOpts').hidden = foto;
+  $('#fotoOpts').hidden = !foto;
+  $('#think').checked = !!settings.think;
+  $('#learn').checked = !!settings.learn;
+  $('#deep').checked = !!settings.deep;
+  $('#enhance').checked = !!settings.enhance;
+  $('#input').placeholder = foto ? (attach || reviseTarget ? 'Tulis perubahannya… contoh: ganti bajunya jadi merah, latarnya pantai' : 'Mau gambar apa? contoh: kucing oranye tidur di jendela saat hujan · lampirkan foto untuk merevisi')
+    : kodeOn ? 'Minta script atau tempel error…  contoh: script Roblox pintu yang terbuka saat disentuh pemain'
+      : 'Tulis pesan…  /riset riset mendalam · /cari cari di web · /ingat simpan ke memori · /gambar bikin gambar';
+}
+function setMode(mode) { settings.mode = mode; saveSettings(); renderCtx(); renderOpts(); }
+function renderAll() { renderConvList(); renderMsgs(); renderCtx(); renderOpts(); }
+
+function setBusy(b) {
+  busy = b;
+  $('#send').hidden = b;
+  $('#stop').hidden = !b;
+}
+
+/* ---------- kirim ---------- */
+// Foto hanya dikirim bersama pesan terbaru; pesan lama cukup teksnya supaya balasan tetap cepat.
+// Lampiran berkas (bukan foto). Lampiran lama tanpa "kind" dianggap foto.
+function isFileAtt(a) { return !!a && !!a.kind && a.kind !== 'gambar'; }
+function fmtBytes(n) { return n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+// Catatan untuk model tentang sebuah berkas. full = isi teksnya ikut dikirim.
+function fileNoteFor(a, full) {
+  const head = `[Lampiran "${a.name}" — ${a.label}]`;
+  if (!a.readable) return `${head}\nIsi file ini belum bisa dibaca Voz.AI, jadi jangan mengarang isinya.`;
+  if (!full || !a.text) return `${head}\nIsi file tidak dikirim ulang; minta lampirkan lagi kalau perlu.`;
+  return `${head}\n--- isi file ---\n${a.text}${a.truncated ? '\n--- (dipotong, hanya bagian awal yang terbaca) ---' : '\n--- akhir file ---'}`;
+}
+// Pesan mana saja yang isi filenya ikut dikirim: yang terbaru dulu, sampai batas total karakter.
+function fileIndexSet(list) {
+  const FILE_BUDGET = 6000;
+  const set = new Set();
+  let sisa = FILE_BUDGET;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const a = list[i].att;
+    if (!isFileAtt(a) || !a.text) continue;
+    if (a.text.length <= sisa) { set.add(i); sisa -= a.text.length; }
+  }
+  return set;
+}
+function toOllama(m, withImages, withFile) {
+  if (isFileAtt(m.att) && m.role === 'user') return { role: 'user', content: m.content || '', fileNote: fileNoteFor(m.att, withFile) };
+  if (m.kind === 'image') return { role: 'assistant', content: m.url ? `[Voz.AI ${m.mode === 'revisi' ? 'merevisi foto' : 'membuat foto'}: ${m.caption || m.finalPrompt || ''}]` : '[Gagal membuat foto]' };
+  if (m.kind === 'deteksi') return { role: 'assistant', content: m.ringkasan ? `[Hasil deteksi foto: ${m.ringkasan} Objek: ${(m.objek || []).map((o) => o.label).join(', ')}]` : '[Deteksi foto gagal]' };
+  const o = { role: m.role, content: m.content || (m.att ? '(melampirkan foto)' : '') };
+  if (m.images && withImages) o.images = m.images;
+  else if (m.att && m.role === 'user') o.content += ' [melampirkan sebuah foto]';
+  return o;
+}
+
+// opt.as: 'foto' atau 'chat' memaksa jalur (dipakai kartu contoh); tanpa itu mengikuti tombol mode.
+async function send(textOverride, opt = {}) {
+  const input = $('#input');
+  let text = (textOverride != null ? textOverride : input.value).trim();
+  if (busy || routing || (!text && !attach)) return;
+  if (attach && attach.uploading) { toast('Lampiran masih disiapkan, coba sebentar lagi'); return; }
+  // /ingat …  : langsung disimpan ke memori, tanpa model.   /cari … : pesan ini pasti dicarikan di web dulu.
+  if (/^\/ingat\b/i.test(text) && !attach) {
+    const note = text.replace(/^\/ingat\s*/i, '');
+    if (!note) { toast('Tulis yang mau diingat setelah /ingat'); return; }
+    input.value = ''; autosize();
+    return rememberNote(note);
+  }
+  const cari = /^\/cari\b/i.test(text);
+  if (cari) {
+    text = text.replace(/^\/cari\s*/i, '');
+    if (!text) { toast('Tulis yang mau dicari setelah /cari'); return; }
+  }
+  // /riset … : pesan ini diriset mendalam (banyak kueri & sumber), walau tombol Riset mendalam mati.
+  const risetIni = /^\/riset\b/i.test(text);
+  if (risetIni) {
+    text = text.replace(/^\/riset\s*/i, '');
+    if (!text) { toast('Tulis yang mau diriset setelah /riset'); return; }
+  }
+  // /deteksi : kenali isi foto terlampir (atau gambar yang sedang dipilih untuk direvisi) dan tandai objeknya.
+  const deteksi = /^\/deteksi\b/i.test(text);
+  if (deteksi) {
+    text = text.replace(/^\/deteksi\s*/i, '');
+    if (!(attach && !isFileAtt(attach)) && !reviseTarget) { toast('Lampirkan foto dulu, lalu ketik /deteksi'); return; }
+  }
+  input.value = ''; autosize();
+  const c = currentConv();
+  const slash = /^\/(gambar|foto)\b/i.test(text);
+  if (slash) text = text.replace(/^\/(gambar|foto)\s*/i, '');
+  const att = attach;
+  const attFoto = !!att && !isFileAtt(att);
+  const rev = reviseTarget;
+  // OTOMATIS: jalur (gambar / script / chat) dibaca dari ketikan oleh server (/api/niat), jadi tidak perlu pindah tombol
+  // mode atau mencentang apa pun. Tombol mode hanya jadi penentu kalau ketikannya ambigu. Perintah garis miring,
+  // kartu contoh (opt.as), dan tombol Revisi tetap memaksa jalurnya sendiri.
+  let niat = null;
+  if (text && !cari && !risetIni && !deteksi && !slash && !opt.as && !rev) {
+    routing = true;
+    try {
+      const terakhir = [...c.messages].reverse().find((m) => m.role === 'assistant' && !m.pending);
+      const r = await fetch('/api/niat', {
+        method: 'POST', headers: JSON_H,
+        body: JSON.stringify({
+          text, mode: settings.mode, adaFoto: attFoto, namaFile: att && isFileAtt(att) ? att.name : '',
+          terakhirFoto: !!(terakhir && terakhir.kind === 'image' && terakhir.url),
+        }),
+      });
+      if (r.ok) niat = await r.json();
+    } catch { /* server tidak menjawab: ikut tombol mode seperti biasa */ } finally { routing = false; }
+  }
+  const jalur = niat && ['foto', 'kode', 'chat'].includes(niat.jalur) ? niat.jalur : null;
+  // Sinyal yang jelas ikut memindahkan tombol mode, supaya ketikan berikutnya yang ambigu mengikuti alur yang sama.
+  if (jalur && niat.kuat && jalur !== settings.mode) { setMode(jalur); toast('Otomatis: ' + ({ foto: 'gambar', kode: 'script', chat: 'chat' })[jalur]); }
+  // Di mode Foto, balasan obrolan ("oke", "makasih", "kenapa hasilnya …") dijawab di chat, tidak dijadikan gambar.
+  const kodeOn = opt.as !== 'chat' && (jalur ? jalur === 'kode' : settings.mode === 'kode');
+  const chatty = jalur ? (settings.mode === 'foto' && jalur === 'chat')
+    : (settings.mode === 'foto' && !slash && opt.as !== 'foto' && RE_NOT_IMAGE.test(text));
+  if (chatty) toast('Dijawab di chat (bukan permintaan gambar)');
+  // Foto terlampir + perintah mengubah (atau /gambar) = foto itu direvisi; selain itu ditanyakan ke model penglihatan.
+  const reviseUpload = attFoto && !!text && !deteksi && (jalur ? jalur === 'foto' : (settings.mode === 'foto' || slash));
+  const photo = !deteksi && ((!!rev && !!text) || reviseUpload ||
+    (!att && !!text && !cari && !risetIni && !chatty && opt.as !== 'chat' &&
+      (jalur ? jalur === 'foto' : (kodeOn ? slash : isPhotoRequest(text, slash || opt.as === 'foto')))));
+  const user = { role: 'user', content: deteksi ? ('Deteksi isi foto ini' + (text ? ': ' + text : '')) : text };
+  if (rev && (photo || deteksi) && !att) user.att = { kind: 'gambar', file: rev.file, url: rev.url, revisi: true };
+  if (att) {
+    // Berkas: isi teksnya disimpan di lampiran (dikirim ke model lewat fileNote), bukan di teks pertanyaan.
+    if (isFileAtt(att)) user.att = { kind: att.kind, name: att.name, label: att.label, size: att.size, readable: att.readable, truncated: att.truncated, text: att.text, file: att.file };
+    else { user.att = { kind: 'gambar', file: att.file, url: att.url }; user.images = [att.b64]; }
+    attach = null;
+  }
+  c.messages.push(user);
+  if (c.title === 'Chat baru') c.title = (text || (att && isFileAtt(att) ? att.name : 'Foto')).slice(0, 44);
+  c.updated = Date.now();
+  convs = [c, ...convs.filter((x) => x !== c)];
+  renderAll();
+
+  if (deteksi) {
+    const target = attFoto ? { file: att.file, url: att.url } : rev;
+    reviseTarget = null; renderCtx();
+    return deteksiFlow(c, target, text);
+  }
+  if (photo) {
+    // Foto terakhir di percakapan ikut dikirim: kalau permintaan ini lanjutan ("buat dia tersenyum"), foto itu direvisi.
+    const last = [...c.messages].reverse().find((m) => m.kind === 'image' && m.url && m.finalPrompt);
+    const prev = last ? { prompt: last.caption || last.finalPrompt, seed: last.seed, file: last.file } : null;
+    const ref = rev ? rev.file : reviseUpload ? att.file : null;
+    reviseTarget = null; renderCtx(); renderOpts();
+    await imageFlow(c, {
+      text, prev, ref, enhance: !!settings.enhance, model: settings.model, size: settings.size, quality: settings.quality,
+      // Konteks sesi selalu dikirim; penulis prompt memakai hanya bagian yang relevan.
+      context: c.ctx ? [c.ctx.topic && `Topik: ${c.ctx.topic}`, c.ctx.summary && `Ringkasan: ${c.ctx.summary}`].filter(Boolean).join('\n') : '',
+    });
+    return;
+  }
+  await chatFlow(c, { web: cari, deep: risetIni, kode: kodeOn });
+}
+
+async function rememberNote(note) {
+  const c = currentConv();
+  c.messages.push({ role: 'user', content: '/ingat ' + note });
+  if (c.title === 'Chat baru') c.title = ('Ingat: ' + note).slice(0, 44);
+  const a = { role: 'assistant', content: '' };
+  c.messages.push(a);
+  c.updated = Date.now();
+  convs = [c, ...convs.filter((x) => x !== c)];
+  try {
+    const r = await fetch('/api/memori', { method: 'POST', headers: JSON_H, body: JSON.stringify({ text: note }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Gagal menyimpan');
+    a.content = `Oke, sudah kucatat di **Memori**: “${note}”. Aku akan memakainya di obrolan berikutnya.`;
+  } catch (e) { a.error = e.message; }
+  renderAll(); saveConvs(); loadMemory();
+}
+
+// Baris {"voz": …} dari server: status web, sumber, hasil pembaruan memori, dan konteks sesi terbaru.
+function applyVoz(m, v, c) {
+  if (v.session && c) { c.ctx = { topic: v.session.topic || '', summary: v.session.summary || '' }; if (c.id === currentId) renderCtx(); }
+  if (v.reset) { m.content = ''; m.thinking = ''; m.kodeCek = null; m.kodeLolos = false; }
+  if ('status' in v) m.status = v.status;
+  if (v.sources) m.sources = v.sources;
+  if (v.research) m.research = v.research;
+  if (v.memory) m.learned = v.memory;
+  if (v.memoryError) m.memoryError = v.memoryError;
+  if (v.kodeCek) m.kodeCek = v.kodeCek;
+  if (v.kodeLolos) m.kodeLolos = true;
+}
+
+async function chatFlow(c, opt = {}) {
+  const asst = { role: 'assistant', content: '', thinking: '', pending: true };
+  c.messages.push(asst);
+  renderMsgs();
+  setBusy(true);
+  const myCtrl = new AbortController();
+  ctrl = myCtrl;
+  const refresh = () => {
+    if (currentId !== c.id) return;
+    if (c.messages[c.messages.length - 1] === asst) scheduleUpdate(); else renderMsgs();
+  };
+  // Jawaban selesai = kotak tulis bisa dipakai lagi, walau memori masih dicatat di belakang.
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    asst.pending = false;
+    if (ctrl === myCtrl) { ctrl = null; setBusy(false); }
+    refresh(); saveConvs();
+  };
+  try {
+    const kept = c.messages.slice(0, -1).filter((m) => !m.pending && !(m.error && !m.content && !m.url)).slice(-24);
+    const withFile = fileIndexSet(kept);
+    const history = kept.map((m, i) => toOllama(m, i === kept.length - 1, withFile.has(i)));
+    const r = await fetch('/api/chat', {
+      method: 'POST', headers: JSON_H, signal: myCtrl.signal,
+      body: JSON.stringify({
+        messages: history, model: settings.model, think: settings.think, learn: !!settings.learn, web: !!opt.web,
+        mode: opt.kode ? 'kode' : 'chat', kodeModel: settings.kodeModel, deep: !opt.kode && !!(opt.deep || settings.deep),
+        // Pemahaman sesi beruntun: topik & ringkasan percakapan ini (diperbarui server setelah tiap balasan).
+        session: { id: c.id, title: c.title, topic: (c.ctx && c.ctx.topic) || '', summary: (c.ctx && c.ctx.summary) || '' },
+      }),
+    });
+    if (!r.ok) { const e = await r.json().catch(() => ({ error: r.statusText })); throw new Error(e.error || 'Gagal'); }
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line) continue;
+        let j; try { j = JSON.parse(line); } catch { continue; }
+        if (j.voz) { applyVoz(asst, j.voz, c); continue; }
+        if (j.error) asst.error = j.error;
+        if (j.message) { if (j.message.thinking) asst.thinking += j.message.thinking; if (j.message.content) asst.content += j.message.content; }
+        if (j.done) release();
+      }
+      refresh();
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') asst.error = e.message;
+  } finally {
+    asst.status = null;
+    release();
+    if (currentId === c.id) renderMsgs();
+    saveConvs();
+    if (asst.learned && asst.learned.length) loadMemory();
+  }
+}
+
+function pctOf(s) {
+  if (s.stage === 'selesai') return 100;
+  if (s.stage === 'prompt') return 5;
+  if (s.stage === 'riset') return 7;
+  if (s.stage === 'antri') return 9;
+  if (s.sampling && s.max) return 30 + Math.round(62 * s.progress / s.max);
+  if (s.progress && s.max && s.progress >= s.max) return 95;
+  return 14;
+}
+
+async function imageFlow(c, body) {
+  const card = { role: 'assistant', kind: 'image', pending: true, label: 'Menyiapkan', pct: 4, sec: 0, size: body.size };
+  c.messages.push(card);
+  renderMsgs();
+  setBusy(true);
+  const t0 = Date.now();
+  const tick = setInterval(() => { card.sec = Math.round((Date.now() - t0) / 1000); scheduleUpdate(); }, 1000);
+  try {
+    const r = await fetch('/api/image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Gagal memulai');
+    activeJob = j.id;
+    for (;;) {
+      await sleep(600);
+      let s;
+      try { s = await (await fetch('/api/image/' + j.id)).json(); } catch { continue; }
+      card.label = s.label || card.label; card.pct = pctOf(s);
+      if (s.promptReady && s.finalPrompt) {
+        Object.assign(card, { promptReady: true, finalPrompt: s.finalPrompt, negExtra: s.negative || '', followed: !!s.followsPrevious });
+      }
+      if (s.stage === 'error' || s.error) throw new Error(s.error || 'Gagal');
+      if (s.stage === 'selesai') {
+        const im = s.images[0];
+        Object.assign(card, { url: im.url, file: im.file, promptReady: true, finalPrompt: s.finalPrompt, negExtra: s.negative || '', seed: s.seed, sizeKey: s.size, reqText: s.text, followed: !!s.followsPrevious, reference: s.reference || null, added: s.added || [], note: s.note || '', mode: s.mode, refs: s.refs || [], caption: s.caption || s.finalPrompt });
+        break;
+      }
+      scheduleUpdate();
+    }
+  } catch (e) {
+    card.error = e.message;
+  } finally {
+    clearInterval(tick);
+    activeJob = null;
+    card.pending = false;
+    card.sec = Math.round((Date.now() - t0) / 1000);
+    setBusy(false);
+    renderMsgs(); renderCtx(); saveConvs();
+  }
+}
+
+async function deteksiFlow(c, target, question = '') {
+  const card = { role: 'assistant', kind: 'deteksi', pending: true, url: target.url, file: target.file, status: 'Melihat foto & menandai objek…' };
+  c.messages.push(card);
+  c.updated = Date.now();
+  renderMsgs();
+  setBusy(true);
+  try {
+    const r = await fetch('/api/deteksi', { method: 'POST', headers: JSON_H, body: JSON.stringify({ file: target.file, question }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Gagal mendeteksi');
+    Object.assign(card, { ringkasan: j.ringkasan, objek: j.objek || [] });
+  } catch (e) {
+    card.error = e.message;
+  } finally {
+    card.pending = false;
+    setBusy(false);
+    renderMsgs(); saveConvs();
+  }
+}
+
+/* ---------- lampiran ---------- */
+// Foto lewat jalur foto (diperkecil untuk model penglihatan); file lain dikenali server dan disimpan (attachBerkas).
+function attachFile(f) {
+  if (!f) return;
+  if (/^image\//.test(f.type)) attachImage(f); else attachBerkas(f);
+}
+function attachImage(f) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = async () => {
+      const shrink = (max, q) => {
+        const sc = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        return cv.toDataURL('image/jpeg', q);
+      };
+      // 1536 px untuk diedit; versi 896 px untuk "dilihat" model chat (hemat VRAM).
+      const dataUrl = shrink(1536, 0.92);
+      const mine = { kind: 'gambar', dataUrl, b64: shrink(896, 0.88).split(',')[1], uploading: true };
+      attach = mine;
+      renderCtx(); renderOpts(); $('#input').focus();
+      try {
+        const r = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dataUrl }) });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || 'Gagal menyimpan foto');
+        mine.file = j.file; mine.url = j.url; mine.uploading = false;
+      } catch (e) {
+        if (attach === mine) attach = null;
+        toast(e.message); renderCtx();
+      }
+    };
+    img.onerror = () => toast('Gambar tidak bisa dibuka');
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+}
+// Berkas apa pun (teks, PDF, dokumen, arsip, …): server mengenalinya dari isi file, lalu teksnya diambil kalau bisa dibaca.
+const MAKS_BERKAS = 15 * 1024 * 1024; // sama dengan batas di lampiran.js
+function attachBerkas(f) {
+  if (!f.size) { toast('File kosong'); return; }
+  if (f.size > MAKS_BERKAS) { toast('File terlalu besar (maks 15 MB)'); return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const mine = { kind: 'berkas', name: f.name, label: 'menyiapkan…', size: f.size, uploading: true };
+    attach = mine;
+    renderCtx(); renderOpts(); $('#input').focus();
+    try {
+      const r = await fetch('/api/lampiran', { method: 'POST', headers: JSON_H, body: JSON.stringify({ name: f.name, dataUrl: reader.result }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Gagal menyimpan file');
+      if (attach !== mine) return; // dibatalkan sebelum selesai
+      // Isinya foto, tapi browser tidak mengenali namanya: lewat jalur foto saja.
+      if (j.kind === 'gambar') { attach = null; renderCtx(); return attachImage(f); }
+      Object.assign(mine, { kind: j.kind, name: j.name, label: j.label, size: j.size, readable: j.readable, text: j.text, truncated: j.truncated, file: j.file, uploading: false });
+      renderCtx();
+      if (j.catatan) toast(j.catatan);
+    } catch (e) {
+      if (attach === mine) attach = null;
+      toast(e.message); renderCtx();
+    }
+  };
+  reader.readAsDataURL(f);
+}
+$('#file').addEventListener('change', (e) => { attachFile(e.target.files[0]); e.target.value = ''; });
+document.addEventListener('paste', (e) => {
+  const item = [...(e.clipboardData ? e.clipboardData.items : [])].find((it) => it.kind === 'file');
+  if (item) { e.preventDefault(); attachFile(item.getAsFile()); }
+});
+let dragDepth = 0;
+window.addEventListener('dragenter', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { dragDepth++; $('#drop').classList.add('on'); } });
+window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('#drop').classList.remove('on'); });
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => {
+  e.preventDefault(); dragDepth = 0; $('#drop').classList.remove('on');
+  const f = e.dataTransfer && e.dataTransfer.files[0];
+  if (f) { showView('chat'); attachFile(f); }
+});
+
+/* ---------- aksi di kartu gambar ---------- */
+$('#inner').addEventListener('click', (e) => {
+  const c = currentConv();
+  const cp = e.target.closest('[data-copy]');
+  if (cp) return copyText(cp.closest('.codeblk').querySelector('code').textContent, cp);
+  const cm = e.target.closest('[data-copymsg]');
+  if (cm) { const mm = c.messages[Number(cm.dataset.copymsg)]; if (mm) copyText(mm.content || '', cm); return; }
+  const starter = e.target.closest('.card');
+  if (starter) {
+    const s = STARTERS[Number(starter.dataset.s)];
+    setMode(s[4]);
+    if (s[3]) send(s[3], { as: s[4] }); else $('#file').click();
+    return;
+  }
+  const fill = e.target.closest('[data-fill]');
+  if (fill) {
+    if (fill.dataset.mode) setMode(fill.dataset.mode);
+    const t = $('#input'); t.value = fill.dataset.fill; t.focus(); autosize(); return;
+  }
+  const zoom = e.target.closest('img.att');
+  if (zoom) return openViewer({ url: zoom.getAttribute('src'), file: zoom.dataset.zoom, upload: true });
+  const gen = e.target.closest('img.gen');
+  if (gen) { const m = c.messages[Number(gen.dataset.i)]; return openViewer({ url: m.url, file: m.file, prompt: m.reqText, finalPrompt: m.finalPrompt, negative: m.negExtra, seed: m.seed }); }
+  const btn = e.target.closest('[data-act]');
+  if (!btn || busy) return;
+  const m = c.messages[Number(btn.dataset.i)];
+  const target = m && (m.file ? { file: m.file, url: m.url } : m.att && m.att.file ? { file: m.att.file, url: m.att.url } : null);
+  if (!target) return;
+  if (btn.dataset.act === 'revisi') {
+    reviseTarget = target; attach = null;
+    renderCtx(); renderOpts();
+    $('#input').focus();
+    toast('Tulis perubahan yang diinginkan, lalu kirim');
+    return;
+  }
+  if (btn.dataset.act === 'deteksi') {
+    c.messages.push({ role: 'user', content: 'Deteksi isi gambar ini', att: { kind: 'gambar', file: target.file, url: target.url, revisi: true } });
+    deteksiFlow(c, target);
+    return;
+  }
+  if (btn.dataset.act === 'vary') {
+    c.messages.push({ role: 'user', content: 'Variasi lain dari gambar tadi' });
+    imageFlow(c, { text: m.finalPrompt, negative: m.negExtra || '', raw: true, refs: m.mode === 'revisi' ? (m.refs || []) : [], size: m.sizeKey || settings.size, quality: settings.quality });
+  }
+});
+$('#ctx').addEventListener('click', (e) => {
+  if (e.target.closest('[data-enhance-on]')) { settings.enhance = true; saveSettings(); renderOpts(); renderCtx(); toast('Pahami & terjemahkan nyala'); return; }
+  const x = e.target.closest('[data-ctx]');
+  if (x) { if (x.dataset.ctx === 'revisi') reviseTarget = null; else attach = null; renderCtx(); renderOpts(); return; }
+  const s = e.target.closest('[data-send]');
+  if (s) return send(s.dataset.send, { as: s.dataset.as });
+});
+
+/* ---------- kotak tulis ---------- */
+function autosize() { const t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 180) + 'px'; }
+$('#input').addEventListener('input', () => { autosize(); if (attach) renderCtx(); });
+$('#input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+$('#form').addEventListener('submit', (e) => { e.preventDefault(); send(); });
+$('#stop').addEventListener('click', () => {
+  if (ctrl) ctrl.abort();
+  if (activeJob) fetch('/api/image/' + activeJob + '/cancel', { method: 'POST', headers: JSON_H, body: '{}' }).catch(() => {});
+});
+$('#newChat').addEventListener('click', () => {
+  if (busy) return;
+  const empty = convs.find((x) => !x.messages.length);
+  if (empty) currentId = empty.id; else { currentId = null; currentConv(); }
+  attach = null;
+  saveConvs(); showView('chat'); renderAll(); $('#input').focus();
+});
+$('#segModel').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  settings.model = b.dataset.v; saveSettings(); renderOpts();
+  fetch('/api/warm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: settings.model }) }).catch(() => {});
+});
+$('#segSize').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; settings.size = b.dataset.v; saveSettings(); renderOpts(); });
+$('#think').addEventListener('change', (e) => { settings.think = e.target.checked; saveSettings(); });
+$('#deep').addEventListener('change', (e) => { settings.deep = e.target.checked; saveSettings(); toast(settings.deep ? 'Riset mendalam nyala: banyak kueri & sumber, lalu dibandingkan' : 'Riset mendalam mati'); });
+$('#learn').addEventListener('change', (e) => { settings.learn = e.target.checked; saveSettings(); toast(settings.learn ? 'Belajar otomatis nyala: cari di web + catat ke memori' : 'Belajar otomatis mati'); });
+$('#enhance').addEventListener('change', (e) => { settings.enhance = e.target.checked; saveSettings(); renderOpts(); renderCtx(); });
+$('#segQuality').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; settings.quality = b.dataset.v; saveSettings(); renderOpts(); });
+$('#segMode').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  setMode(b.dataset.v); $('#input').focus();
+  // Model kode butuh waktu untuk dimuat (MiMo 9B ±20 detik): mulai dimuat begitu mode Kode dipilih.
+  if (b.dataset.v === 'kode') warmKode();
+});
+function warmKode() {
+  fetch('/api/warm', { method: 'POST', headers: JSON_H, body: JSON.stringify({ model: settings.kodeModel === 'cepat' ? 'abliterated' : 'kode' }) }).catch(() => {});
+}
+$('#segKode').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  settings.kodeModel = b.dataset.v; saveSettings(); renderOpts(); warmKode();
+  toast(b.dataset.v === 'cepat' ? 'Kode Cepat: Qwen 4B, lebih cepat tapi lebih sering salah' : 'Kode Teliti: MiMo 9B, lebih akurat tapi lebih lambat');
+});
+$('#menuBtn').addEventListener('click', () => $('#side').classList.toggle('open'));
+$('#msgs').addEventListener('click', () => $('#side').classList.remove('open'));
+
+/* ---------- galeri & penampil ---------- */
+function showView(name) {
+  $('#viewChat').classList.toggle('on', name === 'chat');
+  $('#viewGallery').classList.toggle('on', name === 'gallery');
+  $('#viewMemory').classList.toggle('on', name === 'memory');
+  $('#navGallery').classList.toggle('on', name === 'gallery');
+  $('#navMemory').classList.toggle('on', name === 'memory');
+  $('#side').classList.remove('open');
+  if (name === 'gallery') loadGallery();
+  if (name === 'memory') loadMemory();
+}
+$('#navGallery').addEventListener('click', () => showView($('#viewGallery').classList.contains('on') ? 'chat' : 'gallery'));
+$('#backChat').addEventListener('click', () => showView('chat'));
+$('#navMemory').addEventListener('click', () => showView($('#viewMemory').classList.contains('on') ? 'chat' : 'memory'));
+$('#memBack').addEventListener('click', () => showView('chat'));
+
+/* ---------- memori ---------- */
+let memItems = [], learning = false;
+const KIND_LABEL = { web: 'Web', pengguna: 'Dari obrolan', catatan: 'Catatanmu', visual: 'Tampilan (untuk gambar)' };
+async function loadMemory() {
+  try { memItems = (await (await fetch('/api/memori')).json()).items || []; } catch { return; }
+  renderMemory();
+}
+function renderMemory() {
+  const f = $('#memFilter').value.trim().toLowerCase();
+  const list = f ? memItems.filter((m) => [m.text, m.topic, m.url, m.before].join(' ').toLowerCase().includes(f)) : memItems;
+  $('#memCount').textContent = memItems.length || '';
+  $('#mCount').textContent = memItems.length ? memItems.length + ' catatan' : '';
+  $('#memClear').hidden = !memItems.length;
+  $('#memList').innerHTML = list.length
+    ? list.slice(0, 500).map((m) => `<div class="mitem"><div class="mt">${esc(m.text)}</div>
+        <button data-del="${esc(m.id)}" title="Hapus dari memori">${ic('x')}</button>
+        ${m.before ? `<div class="mold">Sebelumnya: ${esc(m.before)}</div>` : ''}
+        <div class="mm"><span class="kind ${esc(m.kind)}">${esc(KIND_LABEL[m.kind] || m.kind)}</span><span>${new Date(m.time).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</span>${m.url ? `<a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener noreferrer">${esc(hostOf(m.url))}</a>` : ''}${m.topic ? `<span>· ${esc(m.topic)}</span>` : ''}</div></div>`).join('')
+    : `<div class="none">${memItems.length ? 'Tidak ada yang cocok.' : 'Memori masih kosong. Mengobrollah dengan “Belajar otomatis” nyala, ketik /cari …, atau pelajari topik di atas.'}</div>`;
+}
+$('#memFilter').addEventListener('input', renderMemory);
+$('#memList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-del]');
+  if (!b) return;
+  await fetch('/api/memori/hapus', { method: 'POST', headers: JSON_H, body: JSON.stringify({ id: b.dataset.del }) }).catch(() => {});
+  memItems = memItems.filter((m) => m.id !== b.dataset.del);
+  renderMemory();
+});
+$('#memClear').addEventListener('click', async () => {
+  if (!confirm(`Hapus SEMUA ${memItems.length} catatan memori? Tidak bisa dibatalkan.`)) return;
+  await fetch('/api/memori/hapus-semua', { method: 'POST', headers: JSON_H, body: '{}' }).catch(() => {});
+  toast('Memori dikosongkan'); loadMemory();
+});
+$('#noteForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const t = $('#noteInput').value.trim();
+  if (!t) return;
+  try {
+    const r = await fetch('/api/memori', { method: 'POST', headers: JSON_H, body: JSON.stringify({ text: t }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Gagal menyimpan');
+    $('#noteInput').value = ''; toast('Catatan disimpan'); loadMemory();
+  } catch (err) { toast(err.message); }
+});
+$('#learnForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const t = $('#learnInput').value.trim();
+  if (!t || learning) return;
+  learning = true;
+  $('#learnBtn').disabled = true;
+  const st = $('#learnStat');
+  st.hidden = false;
+  st.innerHTML = '<span class="spin"></span>Mencari, membaca, lalu mencatat… (biasanya 15–60 detik)';
+  try {
+    const r = await fetch('/api/belajar', { method: 'POST', headers: JSON_H, body: JSON.stringify({ text: t, model: settings.model }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Gagal');
+    const n = j.saved.filter((f) => f.status !== 'sama').length;
+    st.textContent = n ? `Tersimpan ${n} fakta dari ${j.sources.length} sumber.` : `Selesai membaca ${j.sources.length} sumber, tapi tidak ada fakta baru.`;
+    $('#learnInput').value = '';
+    loadMemory();
+  } catch (err) {
+    st.textContent = 'Gagal: ' + err.message;
+  } finally {
+    learning = false;
+    $('#learnBtn').disabled = false;
+  }
+});
+async function loadGallery() {
+  try { galleryItems = await (await fetch('/api/gallery')).json(); } catch { galleryItems = []; }
+  $('#gCount').textContent = galleryItems.length ? galleryItems.length + ' foto' : '';
+  $('#grid').innerHTML = galleryItems.length
+    ? galleryItems.map((it, i) => `<figure data-i="${i}"><img loading="lazy" src="${it.url}" alt=""><figcaption>${esc(it.prompt || '')}</figcaption></figure>`).join('')
+    : '<div class="none">Belum ada foto. Coba tulis “buatkan foto …” di chat.</div>';
+}
+$('#grid').addEventListener('click', (e) => { const f = e.target.closest('figure'); if (f) openViewer(galleryItems[Number(f.dataset.i)]); });
+
+function openViewer(it) {
+  if (!it) return;
+  viewing = it;
+  $('#vImg').src = it.url;
+  $('#vDown').href = it.url;
+  $('#vDown').setAttribute('download', (it.file || 'voz.png').split('/').pop());
+  const lines = [];
+  if (it.prompt) lines.push(`<div><b>Permintaan:</b> ${esc(it.prompt)}</div>`);
+  if (it.time) lines.push(`<div>${new Date(it.time).toLocaleString('id-ID')}</div>`);
+  $('#vInfo').innerHTML = lines.join('');
+  $('#vDel').hidden = !!it.upload;
+  $('#vReuse').hidden = !it.prompt;
+  $('#viewer').showModal();
+}
+$('#vClose').addEventListener('click', () => $('#viewer').close());
+$('#viewer').addEventListener('click', (e) => { if (e.target === $('#viewer')) $('#viewer').close(); });
+
+/* ---------- Buka di HP: alamat & kode akses (hanya di laptop; di HP tombolnya tidak muncul) ---------- */
+function isiHp(a) {
+  const utama = a.alamat && a.alamat.length ? a.alamat : [];
+  $('#hpAlamat').textContent = !a.lan ? '(akses dari perangkat lain sedang dimatikan)'
+    : utama.length ? utama.map((x) => x.url).join('\n') : '(laptop belum tersambung ke WiFi)';
+  $('#hpKode').textContent = a.lan ? a.kode : '——————';
+  $('#hpLan').checked = !!a.lan;
+}
+async function aturHp(body) {
+  const r = await fetch('/api/akses', body ? { method: 'POST', headers: JSON_H, body: JSON.stringify(body) } : {});
+  if (!r.ok) throw new Error('bukan laptop');
+  const a = await r.json();
+  isiHp(a);
+  return a;
+}
+aturHp().then(() => { $('#navHp').hidden = false; }).catch(() => { /* dibuka dari HP: tombol tetap tersembunyi */ });
+$('#navHp').addEventListener('click', () => { aturHp().then(() => $('#hpDialog').showModal()).catch(() => toast('Hanya bisa dibuka dari laptop')); });
+$('#hpLan').addEventListener('change', (e) => { aturHp({ lan: e.target.checked }).catch(() => {}); });
+$('#hpGanti').addEventListener('click', () => { aturHp({ gantiKode: true }).then(() => toast('Kode akses diganti')).catch(() => {}); });
+$('#hpTutup').addEventListener('click', () => $('#hpDialog').close());
+$('#hpDialog').addEventListener('click', (e) => { if (e.target === $('#hpDialog')) $('#hpDialog').close(); });
+$('#vReuse').addEventListener('click', () => {
+  if (!viewing || !viewing.prompt) return;
+  $('#viewer').close(); showView('chat'); setMode('foto');
+  const t = $('#input'); t.value = viewing.prompt; t.focus(); autosize();
+  toast('Prompt dimasukkan. Ubah sedikit lalu kirim.');
+});
+$('#vDel').addEventListener('click', async () => {
+  if (!viewing || !confirm('Hapus foto ini dari laptop? Tidak bisa dibatalkan.')) return;
+  await fetch('/api/gallery/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: viewing.file }) });
+  $('#viewer').close(); toast('Foto dihapus'); loadGallery();
+});
+
+/* ---------- status ---------- */
+async function refreshStatus() {
+  let s = {};
+  try { s = await (await fetch('/api/status')).json(); } catch { s = {}; }
+  const set = (el, cls, title) => { el.className = 'pill ' + cls; el.title = title; };
+  const chat = s.chat || {};
+  if (!s.ollama) set($('#stChat'), 'bad', 'Mesin chat (Ollama) belum jalan');
+  else if (!chat.abliterated) set($('#stChat'), 'warn', 'Model Qwen Abliterated belum terpasang');
+  else set($('#stChat'), 'ok', 'Qwen Abliterated siap; Kilat tersedia jika terpasang');
+  if (!s.comfy) set($('#stImg'), 'bad', 'ComfyUI belum jalan / masih loading (±1 menit setelah dinyalakan)');
+  else set($('#stImg'), s.imageModel ? 'ok' : 'warn', s.imageModel ? 'Siap: Juggernaut XL Lightning' : 'Model gambar belum ada di folder checkpoints');
+}
+
+/* ---------- mulai ---------- */
+(function init() {
+  renderAll();
+  refreshStatus();
+  loadMemory();
+  if (enhanceReset) setTimeout(() => toast('Penulis prompt baru dinyalakan lagi: lebih setia & paham konteks'), 600);
+  if (deepPindah) setTimeout(() => toast('Riset mendalam sekarang otomatis: ketik "riset …" atau "dalami …"'), 2400);
+  if (modelPindah) setTimeout(() => toast('Model chat sekarang Otomatis: lebih teliti. Abliterated masih bisa dipilih.'), 1200);
+  setInterval(refreshStatus, 8000);
+  $('#input').focus();
+})();
+</script>
+</body>
+</html>

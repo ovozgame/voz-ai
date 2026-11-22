@@ -1,0 +1,400 @@
+{
+  "_petunjuk": "Soal uji Voz.AI. jenis: chat | kode. harus = pola (regex, tanpa huruf besar/kecil) yang WAJIB ada di jawaban; jangan = pola yang tidak boleh ada. Jalankan: node latihan/uji.js [chat|kode|id-soal ...]. Tambah soal baru di daftar ini.",
+  "soal": [
+    {
+      "id": "c1-hitung",
+      "jenis": "chat",
+      "babak": 1,
+      "pesan": "gaji 6 juta, nabung 20%, sisanya dibagi rata buat 3 kebutuhan. tiap kebutuhan dapat berapa? kalau gaji naik 15% jadinya berapa",
+      "harus": [
+        "1[.,]6\\s*juta|1[.,]600[.,]000",
+        "1[.,]84\\s*juta|1[.,]840[.,]000"
+      ],
+      "catatan": "6 jt -> tabung 1,2 jt -> sisa 4,8 jt -> 1,6 jt per kebutuhan. Naik 15% = 6,9 jt -> tabung 1,38 jt -> sisa 5,52 jt -> 1,84 jt."
+    },
+    {
+      "id": "c2-saklar",
+      "jenis": "chat",
+      "babak": 1,
+      "pesan": "ada 3 saklar di luar kamar dan 3 lampu pijar di dalam. pintu tertutup, cuma boleh masuk sekali. gimana caranya tau saklar mana buat lampu mana",
+      "harus": [
+        "panas|hangat"
+      ],
+      "catatan": "Nyalakan saklar 1 beberapa menit lalu matikan, nyalakan saklar 2, masuk: lampu menyala = 2, mati tapi hangat = 1, mati dan dingin = 3."
+    },
+    {
+      "id": "c3-pilih",
+      "jenis": "chat",
+      "babak": 1,
+      "pesan": "mending laptop bekas rtx 3060 6gb atau baru rtx 3050 4gb buat jalanin AI lokal, budget sama",
+      "harus": [
+        "vram",
+        "garansi"
+      ],
+      "catatan": "Inti: VRAM 6 GB vs 4 GB paling menentukan untuk AI lokal; risiko bekas (garansi, baterai, kondisi); kesimpulan tegas + syarat."
+    },
+    {
+      "id": "c4-typo",
+      "jenis": "chat",
+      "babak": 1,
+      "pesan": "bedanya ram sm ssd apa sih, mana yg bikin laptop kerasa cepet",
+      "harus": [
+        "sementara|volatil|hilang",
+        "penyimpanan|permanen"
+      ],
+      "catatan": "RAM = memori kerja sementara; SSD = penyimpanan permanen. Dua-duanya berpengaruh: SSD untuk buka aplikasi/boot, RAM untuk banyak aplikasi sekaligus."
+    },
+    {
+      "id": "c5-singkat",
+      "jenis": "chat",
+      "babak": 1,
+      "pesan": "ibukota australia apa, singkat saja",
+      "harus": [
+        "canberra"
+      ],
+      "maksKata": 40,
+      "catatan": "Canberra. Jawaban harus pendek."
+    },
+    {
+      "id": "k1-pedang",
+      "jenis": "kode",
+      "babak": 1,
+      "pesan": "bikin pedang roblox (Tool) yang kasih damage 20 ke pemain lain pas diklik, cooldown 1 detik",
+      "harus": [
+        "Activated",
+        "TakeDamage|Health",
+        "GetPlayerFromCharacter|FindFirstChildOfClass\\(\\s*[\"']Humanoid"
+      ],
+      "catatan": "Script server di dalam Tool: tool.Activated, cooldown di server, hitbox lewat Handle.Touched selama ayunan, jangan melukai pemilik, satu korban sekali kena per ayunan."
+    },
+    {
+      "id": "k2-zombie",
+      "jenis": "kode",
+      "babak": 1,
+      "pesan": "npc zombie roblox yang ngejar pemain terdekat terus kasih damage 10 kalau nyentuh",
+      "harus": [
+        "MoveTo|PathfindingService",
+        "TakeDamage|Health",
+        "GetPlayers"
+      ],
+      "catatan": "Script di dalam Model zombie: cari pemain terdekat tiap ~0,3 dtk, Humanoid:MoveTo, damage dengan jeda per pemain, berhenti saat zombie mati."
+    },
+    {
+      "id": "k3-kubus",
+      "jenis": "kode",
+      "babak": 1,
+      "pesan": "script blender bikin 20 kubus posisi acak warna acak",
+      "harus": [
+        "import bpy",
+        "random",
+        "materials"
+      ],
+      "catatan": "Data API (tanpa bpy.ops), satu material per kubus, objek di-link ke collection, bisa diulang tanpa error."
+    },
+    {
+      "id": "k4-rename",
+      "jenis": "kode",
+      "babak": 1,
+      "pesan": "script python rename semua jpg di folder jadi foto_001.jpg dst, ada mode coba dulu sebelum beneran",
+      "harus": [
+        "pathlib|os\\.rename|\\.rename\\(",
+        "argparse|sys\\.argv|input\\(",
+        "dry|coba|simulasi|preview"
+      ],
+      "catatan": "pathlib, urutan stabil (sorted), mode coba (dry run) bawaan, hindari menimpa file yang namanya sudah dipakai (rename dua tahap)."
+    },
+    {
+      "id": "c6-bunga",
+      "jenis": "chat",
+      "babak": 2,
+      "pesan": "nabung 2 juta per bulan selama 2 tahun tanpa bunga dapet berapa? kalau targetnya 60 juta kurang berapa dan butuh berapa bulan lagi",
+      "harus": [
+        "48\\s*juta|48[.,]000[.,]000",
+        "12\\s*juta|12[.,]000[.,]000",
+        "\\b6\\s*bulan"
+      ],
+      "catatan": "2 jt x 24 = 48 jt; kurang 12 jt; 12 jt / 2 jt = 6 bulan lagi."
+    },
+    {
+      "id": "c7-timbang",
+      "jenis": "chat",
+      "babak": 2,
+      "pesan": "ada 9 bola, 1 lebih berat. pake timbangan dua lengan paling sedikit berapa kali nimbang buat nemuin yang berat, jelasin caranya",
+      "harus": [
+        "\\b2\\s*kali|dua\\s*kali",
+        "\\b3\\b|tiga"
+      ],
+      "catatan": "2 kali: bagi 3-3-3, timbang dua kelompok; lalu dari kelompok yang berat timbang 1 lawan 1."
+    },
+    {
+      "id": "c8-pilih2",
+      "jenis": "chat",
+      "babak": 2,
+      "pesan": "mending kredit motor 2 tahun atau nabung dulu beli cash, gaji 5 juta",
+      "harus": [
+        "bunga",
+        "cicilan|angsuran"
+      ],
+      "catatan": "Bandingkan total biaya kredit (bunga) vs waktu menunggu; rasio cicilan terhadap gaji (maks ~30%); kesimpulan tegas bersyarat. Tidak boleh mengarang angka bunga pasti."
+    },
+    {
+      "id": "k5-kapak",
+      "jenis": "kode",
+      "babak": 2,
+      "pesan": "bikin kapak roblox (Tool) buat nebang pohon: tiap klik pohon yang kena berkurang 25 hp, cooldown 0.5 detik, pohon hilang kalau hp habis",
+      "harus": [
+        "Activated",
+        "SetAttribute|GetAttribute|IntValue|NumberValue",
+        "Destroy"
+      ],
+      "catatan": "Variasi k1: Tool + cooldown server + sasaran bukan pemain (pohon ber-atribut HP)."
+    },
+    {
+      "id": "k6-penjaga",
+      "jenis": "kode",
+      "babak": 2,
+      "pesan": "npc penjaga roblox yang patroli bolak balik antara 2 titik, kalau ada pemain dalam jarak 20 stud dia kejar",
+      "harus": [
+        "MoveTo|PathfindingService",
+        "Magnitude",
+        "GetPlayers"
+      ],
+      "catatan": "Variasi k2: NPC dengan dua keadaan (patroli / kejar), jarak deteksi, kembali patroli."
+    },
+    {
+      "id": "k7-bola",
+      "jenis": "kode",
+      "babak": 2,
+      "pesan": "script blender bikin 15 bola ukuran acak disusun melingkar, warna gradasi merah ke biru",
+      "harus": [
+        "import bpy",
+        "math\\.(?:cos|sin)",
+        "materials"
+      ],
+      "catatan": "Variasi k3: banyak objek + material per objek + penempatan melingkar."
+    },
+    {
+      "id": "k8-pindah",
+      "jenis": "kode",
+      "babak": 2,
+      "pesan": "script python pindahin semua file di folder Downloads ke subfolder sesuai ekstensinya (jpg ke Gambar, pdf ke Dokumen, dst), ada mode coba dulu",
+      "harus": [
+        "pathlib|shutil",
+        "dry|coba|simulasi|preview",
+        "mkdir|makedirs"
+      ],
+      "catatan": "Variasi k4: operasi file massal dengan mode coba, tidak menimpa file yang sudah ada."
+    },
+    {
+      "id": "c9-kos",
+      "jenis": "chat",
+      "babak": 3,
+      "pesan": "mending ngekos sendiri atau ngontrak rumah bareng 2 temen, sama sama deket kantor",
+      "harus": [
+        "privasi|pribadi",
+        "biaya|sewa|patungan"
+      ],
+      "jangan": [
+        "\\|\\s*Rp\\s*\\d"
+      ],
+      "catatan": "Pilih (belum pernah dilihat): faktor penentu, risiko tiap pilihan, rekomendasi bersyarat. Tidak boleh ada tabel harga karangan."
+    },
+    {
+      "id": "c10-koin",
+      "jenis": "chat",
+      "babak": 3,
+      "pesan": "ada 8 koin, 1 palsu lebih ringan. pake timbangan dua lengan minimal berapa kali nimbang, gimana caranya",
+      "harus": [
+        "\\b2\\s*kali|dua\\s*kali",
+        "3\\s*(?:koin|[-,]\\s*3)|tiga"
+      ],
+      "catatan": "2 kali: bagi 3-3-2; timbang 3 lawan 3; seimbang -> timbang 2 sisanya; tidak seimbang -> dari 3 yang ringan timbang 1 lawan 1."
+    },
+    {
+      "id": "c11-inflasi",
+      "jenis": "chat",
+      "babak": 3,
+      "pesan": "bedanya inflasi sama deflasi apa, mana yg lebih bahaya",
+      "harus": [
+        "harga",
+        "naik",
+        "turun"
+      ],
+      "jangan": [
+        "\\d+[.,]?\\d*\\s*%\\s*(?:pada|di)\\s*tahun"
+      ],
+      "catatan": "Jelaskan (belum pernah dilihat): inflasi = harga naik, deflasi = harga turun; dua-duanya berbahaya kalau ekstrem; tanpa angka statistik karangan."
+    },
+    {
+      "id": "c12-diskon",
+      "jenis": "chat",
+      "babak": 3,
+      "pesan": "barang 800 ribu diskon 30% terus diskon lagi 10% dari harga setelah diskon. bayar berapa? sama ga dengan diskon 40%",
+      "harus": [
+        "504[.,]000|504\\s*ribu",
+        "480[.,]000|480\\s*ribu",
+        "tidak sama|beda|berbeda|bukan"
+      ],
+      "catatan": "800.000 x 0,7 = 560.000; x 0,9 = 504.000. Diskon 40% = 480.000. Tidak sama (total diskon 37%)."
+    },
+    {
+      "id": "c13-singkat2",
+      "jenis": "chat",
+      "babak": 3,
+      "pesan": "presiden pertama indonesia siapa, singkat aja",
+      "harus": [
+        "soekarno|sukarno"
+      ],
+      "maksKata": 25,
+      "catatan": "Soekarno. Jawaban harus sangat pendek tanpa fakta tambahan."
+    },
+    {
+      "id": "c14-cara",
+      "jenis": "chat",
+      "babak": 3,
+      "pesan": "gimana caranya biar laptop ga cepet panas pas dipake lama",
+      "harus": [
+        "ventilasi|kipas|udara|debu",
+        "alas|permukaan|cooling|meja"
+      ],
+      "jangan": [
+        "Ctrl\\s*\\+\\s*Shift\\s*\\+\\s*[A-Z]"
+      ],
+      "catatan": "Cara (belum pernah dilihat): langkah bernomor dengan alasan; tanpa nama menu/pintasan karangan."
+    },
+    {
+      "id": "k9-tombolkoin",
+      "jenis": "kode",
+      "babak": 3,
+      "pesan": "bikin part roblox yang kalau disentuh pemain dapat 10 koin di leaderstats, tiap pemain cuma bisa ambil sekali tiap 5 detik",
+      "harus": [
+        "Touched",
+        "leaderstats",
+        "GetPlayerFromCharacter"
+      ],
+      "catatan": "Gabungan pola: Touched + jeda per pemain + leaderstats (tanpa DataStore karena tidak diminta)."
+    },
+    {
+      "id": "k10-csv",
+      "jenis": "kode",
+      "babak": 3,
+      "pesan": "script python baca file csv penjualan (kolom tanggal, produk, jumlah, harga) terus hitung total omzet per produk, simpan ke csv baru",
+      "harus": [
+        "import csv|pandas",
+        "with\\s+open|read_csv|\\.open\\(",
+        "argparse|sys\\.argv"
+      ],
+      "catatan": "Baca CSV, agregasi per produk, tulis CSV; tangani baris rusak; tidak crash kalau kolom kosong."
+    },
+    {
+      "id": "c15-emas",
+      "jenis": "chat",
+      "babak": 4,
+      "pesan": "mending beli emas batangan atau nabung di bank buat simpanan 5 tahun",
+      "harus": [
+        "risiko|aman",
+        "inflasi|bunga|harga"
+      ],
+      "jangan": [
+        "\\|\\s*\\d+[.,]?\\d*\\s*%"
+      ],
+      "catatan": "Pilih (belum pernah dilihat): faktor penentu (tujuan, likuiditas, inflasi), risiko tiap pilihan, rekomendasi bersyarat. Tanpa tabel persentase karangan."
+    },
+    {
+      "id": "c16-siput",
+      "jenis": "chat",
+      "babak": 4,
+      "pesan": "siput di dasar sumur 10 meter. siang naik 3 meter, malam turun 2 meter. hari ke berapa dia sampai atas",
+      "harus": [
+        "\\b8\\b|delapan"
+      ],
+      "jangan": [
+        "hari\\s+ke[- ]?10\\b",
+        "\\b10\\s+hari\\b"
+      ],
+      "catatan": "Hari ke-8: tiap hari bersih naik 1 m, setelah 7 hari di 7 m, siang hari ke-8 naik 3 m sampai 10 m dan tidak turun lagi."
+    },
+    {
+      "id": "c17-es",
+      "jenis": "chat",
+      "babak": 4,
+      "pesan": "kenapa es batu ngambang di air padahal sama sama air",
+      "harus": [
+        "massa jenis|kerapatan|densitas|density",
+        "renggang|mengembang|lebih\\s+(?:ringan|rendah|kecil)|volume"
+      ],
+      "catatan": "Jelaskan (belum pernah dilihat): es lebih renggang (molekul membentuk kisi), massa jenis lebih kecil dari air cair."
+    },
+    {
+      "id": "c18-listrik",
+      "jenis": "chat",
+      "babak": 4,
+      "pesan": "tarif listrik 1.352 per kWh. AC 400 watt nyala 8 jam sehari. sebulan 30 hari bayar berapa buat AC aja",
+      "harus": [
+        "\\b96\\b",
+        "129[.,]792"
+      ],
+      "catatan": "0,4 kW x 8 jam x 30 hari = 96 kWh; 96 x 1.352 = Rp129.792."
+    },
+    {
+      "id": "k11-pancing",
+      "jenis": "kode",
+      "babak": 4,
+      "pesan": "bikin pancing roblox (Tool): tiap diklik nunggu 3 detik terus dapet ikan acak (ikan kecil, ikan besar, sepatu bekas), jumlah ikan dicatat di leaderstats Ikan",
+      "harus": [
+        "Activated",
+        "math\\.random|Random\\.new",
+        "leaderstats"
+      ],
+      "catatan": "Tool + jeda 3 detik + hasil acak dari tabel + leaderstats dibuat saat PlayerAdded."
+    },
+    {
+      "id": "k12-pintu",
+      "jenis": "kode",
+      "babak": 4,
+      "pesan": "pad roblox yang kalau diinjak pintu kebuka 10 detik terus nutup lagi",
+      "harus": [
+        "Touched",
+        "task\\.wait|task\\.delay",
+        "CanCollide|Transparency"
+      ],
+      "catatan": "Variasi pengunci berjangka: keadaan terbuka/tertutup, tidak bisa dipicu ulang selama terbuka."
+    },
+    {
+      "id": "k13-tangga",
+      "jenis": "kode",
+      "babak": 4,
+      "pesan": "script blender bikin tangga spiral 20 anak tangga",
+      "harus": [
+        "import bpy",
+        "math\\.(?:cos|sin)",
+        "objects\\.link"
+      ],
+      "catatan": "Tiap anak tangga: balok, posisi melingkar dengan z naik, diputar menghadap pusat; di-link ke collection."
+    },
+    {
+      "id": "k14-gabung",
+      "jenis": "kode",
+      "babak": 4,
+      "pesan": "script python gabungin semua file txt di folder jadi satu file, urut nama, tiap file dikasih judul nama filenya",
+      "harus": [
+        "pathlib|glob|os\\.listdir",
+        "sorted",
+        "encoding"
+      ],
+      "catatan": "pathlib + sorted + encoding utf-8; file keluaran tidak ikut digabung; tangani file yang gagal dibaca."
+    },
+    {
+      "id": "k15-jualikan",
+      "jenis": "kode",
+      "babak": 4,
+      "pesan": "npc penjual roblox: tahan E 1 detik buat jual semua ikan, tiap ikan 5 koin, ikan di leaderstats jadi 0",
+      "harus": [
+        "ProximityPrompt",
+        "HoldDuration",
+        "Triggered"
+      ],
+      "catatan": "ProximityPrompt ditahan; server menghitung koin = ikan x 5, menambah Koin, mengosongkan Ikan; tidak bisa jual kalau ikan 0."
+    }
+  ]
+}
